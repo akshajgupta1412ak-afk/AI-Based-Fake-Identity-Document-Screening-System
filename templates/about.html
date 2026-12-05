@@ -1,59 +1,68 @@
 {% extends "base.html" %}
 
-{% block title %}Help & Viva Voce Guide - DocSec AI{% endblock %}
+{% block title %}Help & Viva Voce Guide - DocScreen AI{% endblock %}
 {% block page_title %}Help &amp; Academic Reference{% endblock %}
 {% block page_subtitle %}Document screening methodology, system boundaries, and College Viva Voce reference guide.{% endblock %}
 
 {% block content %}
-<!-- Interactive Blueprint Banner Link -->
-<div class="mb-4 p-3 rounded sec-card border-emerald-subtle d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <div class="blueprint-hero-icon" style="width: 42px; height: 42px; font-size: 1.15rem;">
-            <i class="fa-solid fa-diagram-project"></i>
-        </div>
-        <div>
-            <div class="fw-bold text-primary small">Interactive System Blueprint &amp; Procedure Flowchart</div>
-            <div class="text-secondary small">Explore the dedicated interactive toggle switch, problem statement, core objectives, and 9-stage procedure flowchart on the Overview page.</div>
-        </div>
-    </div>
-    <a href="{{ url_for('dashboard') }}?blueprint=1#blueprint-toggle-hero" class="btn-electric py-1 px-3 small text-nowrap">
-        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Open Interactive Blueprint &amp; Flowchart
-    </a>
-</div>
-
-<div class="row g-4">
-    <!-- Left Column: Core System Architecture & Documentation -->
-    <div class="col-lg-8">
-        <!-- Project Overview -->
-        <div class="sec-card mb-4">
-            <div class="sec-card-header">
-                <div class="sec-card-title">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                    B.Tech CSE Cybersecurity Project Synopsis
-                </div>
-                <span class="badge-status badge-neutral">Cybersecurity Platform</span>
+<div class="help-page-shell">
+    <!-- Top Interactive System Blueprint Banner -->
+    <div class="help-blueprint-banner">
+        <div class="help-blueprint-top">
+            <div class="help-blueprint-icon">
+                <i class="fa-solid fa-diagram-project"></i>
             </div>
-            <h5 class="fw-bold text-primary mb-2">AI-Based Fake Identity &amp; Document Screening System</h5>
-            <p class="text-secondary small leading-relaxed">
-                A lightweight, robust web-based document security screening platform designed to assist verification officers in screening identity documents for signs of digital alteration, expiration, syntax irregularities, and synthetic registry mismatches using transparent rule-based logic and computer vision forensics.
-            </p>
+            <div class="help-blueprint-copy">
+                <h2 class="help-banner-title">Interactive System Blueprint &amp; Procedure Flowchart</h2>
+                <p class="help-banner-desc">Explore the dedicated interactive toggle switch, problem statement, core objectives, and 9-stage procedure flowchart on the Overview page.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('dashboard') }}?blueprint=1#blueprint-toggle-hero" class="help-blueprint-btn">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Open Interactive Blueprint &amp; Flowchart</span>
+        </a>
+    </div>
 
-            <div class="row g-3 mt-1">
-                <div class="col-md-6">
-                    <div class="p-3 rounded bg-subtle">
-                        <h6 class="fw-bold small text-primary mb-2"><i class="fa-solid fa-bullseye me-1"></i> Core Objectives</h6>
-                        <ul class="text-secondary small mb-0 ps-3">
+    <!-- Main Balanced Two-Column Grid -->
+    <div class="help-main-grid">
+        <!-- Left Column: Project Synopsis, 8 Checkpoints & Boundaries -->
+        <div class="help-left-col">
+            <!-- B.Tech CSE Cybersecurity Project Synopsis -->
+            <section class="help-card">
+                <div class="help-card-header">
+                    <div class="help-card-kicker">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>B.Tech CSE Cybersecurity Project Synopsis</span>
+                    </div>
+                    <span class="help-pill">Cybersecurity Platform</span>
+                </div>
+
+                <h3 class="help-synopsis-heading">AI-Based Fake Identity &amp; Document Screening System</h3>
+                <p class="help-body-text">
+                    A lightweight, robust web-based document security screening platform designed to assist verification officers in screening identity documents for signs of digital alteration, expiration, syntax irregularities, and synthetic registry mismatches using transparent rule-based logic and computer vision forensics.
+                </p>
+
+                <!-- Proper 2-Column Sub-Card Grid -->
+                <div class="synopsis-subgrid">
+                    <div class="help-subcard">
+                        <h4 class="help-subcard-title">
+                            <i class="fa-solid fa-bullseye"></i>
+                            <span>Core Objectives</span>
+                        </h4>
+                        <ul class="help-bullet-list">
                             <li>Extract text fields using optical character recognition (OCR).</li>
                             <li>Screen for visual alteration anomalies with OpenCV.</li>
                             <li>Track document file modifications via SHA-256 integrity checks.</li>
                             <li>Calculate an explainable 0–100 risk score without opaque black-box ML.</li>
                         </ul>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="p-3 rounded bg-subtle">
-                        <h6 class="fw-bold small text-primary mb-2"><i class="fa-solid fa-shield-halved me-1"></i> Security Best Practices</h6>
-                        <ul class="text-secondary small mb-0 ps-3">
+
+                    <div class="help-subcard">
+                        <h4 class="help-subcard-title">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Security Best Practices</span>
+                        </h4>
+                        <ul class="help-bullet-list">
                             <li>PBKDF2-SHA256 password hashing for analyst authentication.</li>
                             <li>MIME-type &amp; 5MB file-size upload restriction.</li>
                             <li>Parameterized SQLite queries to prevent SQL Injection.</li>
@@ -61,121 +70,121 @@
                         </ul>
                     </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- 8-Checkpoint Pipeline Details -->
+            <section class="help-card">
+                <div class="help-card-header">
+                    <div class="help-card-kicker">
+                        <i class="fa-solid fa-diagram-project"></i>
+                        <span>The 8 Independent Screening Checkpoints</span>
+                    </div>
+                    <span class="help-muted-tag">Pipeline Architecture</span>
+                </div>
+
+                <div class="help-stack">
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 1: Image Quality &amp; Sharpness</div>
+                        <p class="help-item-desc">Evaluates Laplacian focus variance, resolution thresholds, and optical contrast to verify scan adequacy before security analysis.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 2: OCR &amp; Information Extraction</div>
+                        <p class="help-item-desc">Extracts identity fields (Name, ID Number, Dates) using regex syntax parsing and confidence estimation.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 3: Field Consistency</div>
+                        <p class="help-item-desc">Validates date chronology (e.g. Issue Date before Expiry Date, valid DOB) and document syntax patterns.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 4: Document Structure</div>
+                        <p class="help-item-desc">Verifies expected structural components, layout margins, and field completeness conforming to document type.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 5: Alteration Indicators (OpenCV)</div>
+                        <p class="help-item-desc">Screens for copy-paste splicing, overlaid rectangular bounding boxes, and Error Level Analysis (ELA) recompression disparity.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 6: AI / Synthetic Indicators</div>
+                        <p class="help-item-desc">Analyzes diffusion generation noise, baseline typography jitter, and generative synthetic patterns.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 7: Record Match (Local Demo Registry)</div>
+                        <p class="help-item-desc">Cross-references a synthetic reference registry. Clarification: Absence of record indicates unverified status, NOT automatic fraud.</p>
+                    </div>
+
+                    <div class="help-subcard">
+                        <div class="help-item-title">Checkpoint 8: File Integrity (SHA-256 Digest)</div>
+                        <p class="help-item-desc">Tracks cryptographic hash of document bytes to detect modified re-uploads across screening sessions.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Academic Boundaries -->
+            <section class="help-card">
+                <div class="help-card-header">
+                    <div class="help-card-kicker">
+                        <i class="fa-solid fa-circle-exclamation text-warning"></i>
+                        <span>System Boundaries &amp; Technical Disclaimer</span>
+                    </div>
+                </div>
+                <ul class="help-bullet-list">
+                    <li><strong>Preliminary Screening Prototype:</strong> This tool is engineered to triage and flag anomalies; it does not claim to definitively prove document authenticity.</li>
+                    <li><strong>Local Demo Registry:</strong> Contains synthetic SQLite records for academic demonstrations. It does not access real government, law enforcement, or official identity databases.</li>
+                    <li><strong>SHA-256 Cryptographic Fingerprint:</strong> Tracks file tampering relative to previously stored files, but does not prove original document authenticity.</li>
+                    <li><strong>Human-in-the-Loop:</strong> Final verification decisions should always be confirmed through authorized manual or primary issuing authorities.</li>
+                </ul>
+            </section>
         </div>
 
-        <!-- 8-Checkpoint Pipeline Details -->
-        <div class="sec-card mb-4">
-            <div class="sec-card-header">
-                <div class="sec-card-title">
-                    <i class="fa-solid fa-diagram-project"></i>
-                    The 8 Independent Screening Checkpoints
-                </div>
-                <span class="small text-muted">Pipeline Architecture</span>
-            </div>
-
-            <div class="d-flex flex-column gap-3">
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 1: Image Quality &amp; Sharpness</div>
-                    <p class="text-secondary small mb-0 mt-1">Evaluates Laplacian focus variance, resolution thresholds, and optical contrast to verify scan adequacy before security analysis.</p>
+        <!-- Right Column: College Viva Cheat Sheet -->
+        <aside class="help-right-col">
+            <section class="help-card">
+                <div class="help-card-header">
+                    <div class="help-card-kicker">
+                        <i class="fa-solid fa-lightbulb text-warning"></i>
+                        <span>College Viva Cheat Sheet</span>
+                    </div>
+                    <span class="help-pill">Quick Q&amp;A</span>
                 </div>
 
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 2: OCR &amp; Information Extraction</div>
-                    <p class="text-secondary small mb-0 mt-1">Extracts identity fields (Name, ID Number, Dates) using regex syntax parsing and confidence estimation.</p>
-                </div>
+                <div class="help-stack">
+                    <div class="help-qa-card">
+                        <strong class="help-qa-question">Q1: How does SHA-256 hashing help?</strong>
+                        <p class="help-qa-answer">It generates a unique cryptographic fingerprint of document bytes. If a user modifies even a single pixel or text digit and re-uploads, the hash changes completely. It verifies byte integrity, not original authenticity.</p>
+                    </div>
 
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 3: Field Consistency</div>
-                    <p class="text-secondary small mb-0 mt-1">Validates date chronology (e.g. Issue Date before Expiry Date, valid DOB) and document syntax patterns.</p>
-                </div>
+                    <div class="help-qa-card">
+                        <strong class="help-qa-question">Q2: How does OpenCV detect tampering?</strong>
+                        <p class="help-qa-answer">Through Error Level Analysis (ELA) which highlights JPEG recompression differences between pasted patches and the original document background, plus contour box detection.</p>
+                    </div>
 
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 4: Document Structure</div>
-                    <p class="text-secondary small mb-0 mt-1">Verifies expected structural components, layout margins, and field completeness conforming to document type.</p>
-                </div>
+                    <div class="help-qa-card">
+                        <strong class="help-qa-question">Q3: Why 3 calibrated risk tiers?</strong>
+                        <p class="help-qa-answer">
+                            <strong>0–25 (Likely Genuine):</strong> No significant anomalies.<br>
+                            <strong>26–55 (Requires Verification):</strong> Unverified registry record or expired dates.<br>
+                            <strong>56–100 (Suspicious):</strong> Strong tampering or AI generative artifacts.
+                        </p>
+                    </div>
 
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 5: Alteration Indicators (OpenCV)</div>
-                    <p class="text-secondary small mb-0 mt-1">Screens for copy-paste splicing, overlaid rectangular bounding boxes, and Error Level Analysis (ELA) recompression disparity.</p>
-                </div>
+                    <div class="help-qa-card">
+                        <strong class="help-qa-question">Q4: Why transparent rule-based logic?</strong>
+                        <p class="help-qa-answer">In high-stakes security, black-box deep learning models produce unexplainable hallucinations. Rule-based forensic scoring gives exact reasons for every flag.</p>
+                    </div>
 
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 6: AI / Synthetic Indicators</div>
-                    <p class="text-secondary small mb-0 mt-1">Analyzes diffusion generation noise, baseline typography jitter, and generative synthetic patterns.</p>
+                    <div class="help-qa-card">
+                        <strong class="help-qa-question">Q5: What if the database record is missing?</strong>
+                        <p class="help-qa-answer">Missing registry match adds zero fraud penalty (marking it Requires Verification), and NEVER marks a document as Suspicious or Fake by itself.</p>
+                    </div>
                 </div>
-
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 7: Record Match (Local Demo Registry)</div>
-                    <p class="text-secondary small mb-0 mt-1">Cross-references a synthetic reference registry. Clarification: Absence of record indicates unverified status, NOT automatic fraud.</p>
-                </div>
-
-                <div class="p-3 rounded bg-subtle">
-                    <div class="fw-semibold text-primary small">Checkpoint 8: File Integrity (SHA-256 Digest)</div>
-                    <p class="text-secondary small mb-0 mt-1">Tracks cryptographic hash of document bytes to detect modified re-uploads across screening sessions.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Academic Boundaries -->
-        <div class="sec-card mb-0">
-            <div class="sec-card-header">
-                <div class="sec-card-title">
-                    <i class="fa-solid fa-circle-exclamation text-warning"></i>
-                    System Boundaries &amp; Technical Disclaimer
-                </div>
-            </div>
-            <ul class="text-secondary small mb-0">
-                <li class="mb-1"><strong>Preliminary Screening Prototype:</strong> This tool is engineered to triage and flag anomalies; it does not claim to definitively prove document authenticity.</li>
-                <li class="mb-1"><strong>Local Demo Registry:</strong> Contains synthetic SQLite records for academic demonstrations. It does not access real government, law enforcement, or official identity databases.</li>
-                <li class="mb-1"><strong>SHA-256 Cryptographic Fingerprint:</strong> Tracks file tampering relative to previously stored files, but does not prove original document authenticity.</li>
-                <li><strong>Human-in-the-Loop:</strong> Final verification decisions should always be confirmed through authorized manual or primary issuing authorities.</li>
-            </ul>
-        </div>
-    </div>
-
-    <!-- Right Column: College Viva Voce Cheat Sheet -->
-    <div class="col-lg-4">
-        <div class="sec-card h-100 mb-0">
-            <div class="sec-card-header">
-                <div class="sec-card-title">
-                    <i class="fa-solid fa-lightbulb text-warning"></i>
-                    College Viva Cheat Sheet
-                </div>
-                <span class="badge-status badge-neutral">Quick Q&amp;A</span>
-            </div>
-
-            <div class="d-flex flex-column gap-3 small">
-                <div class="p-2 rounded bg-subtle">
-                    <strong class="text-primary d-block mb-1">Q1: How does SHA-256 hashing help?</strong>
-                    <span class="text-secondary">It generates a unique cryptographic fingerprint of document bytes. If a user modifies even a single pixel or text digit and re-uploads, the hash changes completely. It verifies byte integrity, not original authenticity.</span>
-                </div>
-
-                <div class="p-2 rounded bg-subtle">
-                    <strong class="text-primary d-block mb-1">Q2: How does OpenCV detect tampering?</strong>
-                    <span class="text-secondary">Through Error Level Analysis (ELA) which highlights JPEG recompression differences between pasted patches and the original document background, plus contour box detection.</span>
-                </div>
-
-                <div class="p-2 rounded bg-subtle">
-                    <strong class="text-primary d-block mb-1">Q3: Why 3 calibrated risk tiers?</strong>
-                    <span class="text-secondary">
-                        <strong>0–25 (Likely Genuine):</strong> No significant anomalies.<br>
-                        <strong>26–55 (Requires Verification):</strong> Unverified registry record or expired dates.<br>
-                        <strong>56–100 (Suspicious):</strong> Strong tampering or AI generative artifacts.
-                    </span>
-                </div>
-
-                <div class="p-2 rounded bg-subtle">
-                    <strong class="text-primary d-block mb-1">Q4: Why transparent rule-based logic?</strong>
-                    <span class="text-secondary">In high-stakes security, black-box deep learning models produce unexplainable hallucinations. Rule-based forensic scoring gives exact reasons for every flag.</span>
-                </div>
-
-                <div class="p-2 rounded bg-subtle">
-                    <strong class="text-primary d-block mb-1">Q5: What if the database record is missing?</strong>
-                    <span class="text-secondary">Missing registry match contributes +5 risk points (marking it Requires Verification), but NEVER marks it as Suspicious or Fake by itself.</span>
-                </div>
-            </div>
-        </div>
+            </section>
+        </aside>
     </div>
 </div>
 {% endblock %}

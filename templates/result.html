@@ -1,36 +1,100 @@
 {% extends "base.html" %}
 
-{% block title %}Screening Result - {{ record.verification_code }}{% endblock %}
+{% block title %}Document Screening Assessment - {{ record.verification_code }} – DocScreen AI{% endblock %}
 {% block page_title %}Document Screening Assessment{% endblock %}
-{% block page_subtitle %}Automated Security Verification &amp; Explainable Risk Dossier{% endblock %}
+{% block page_subtitle %}Review the screening results and details below.{% endblock %}
 
 {% block content %}
+<div class="result-page-shell">
 <!-- ====================================================================
-     1. SCREENING ID, DATE, AND ACTION BUTTONS
+     0. PAGE HEADING, SCREENING SUMMARY BAR & ACTION BUTTONS ROW
      ==================================================================== -->
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary-subtle">
-    <div class="d-flex align-items-center gap-3">
-        <a href="{{ url_for('dashboard') }}" class="btn-subtle py-1 px-3">
-            <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
-        </a>
-        <div class="small text-secondary">
-            Screening ID: <strong class="text-primary code-mono">{{ record.verification_code }}</strong>
+<div class="result-page-intro">
+    <h2 class="result-page-heading">Document Screening Assessment</h2>
+    <p class="result-page-subheading">Review the screening results and details below.</p>
+</div>
+
+<!-- Horizontal Screening Summary Bar -->
+{% set bar_tier_class = 'tier-gatekeeper' if is_gatekeeper_blocked else ('tier-low' if risk.score <= 25 else ('tier-med' if risk.score <= 55 else 'tier-high')) %}
+<div class="screening-summary-bar {{ bar_tier_class }}">
+    <div class="summary-bar-left">
+        <div class="summary-thumb-wrap">
+            {% if record.filename and not record.filename.lower().endswith('.pdf') %}
+                <img src="{{ url_for('uploaded_file', filename=record.filename) }}"
+                     alt="Document thumbnail"
+                     class="summary-thumb-img"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="summary-thumb-fallback" style="display: none;">
+                    <i class="fa-regular fa-id-card"></i>
+                </div>
+            {% else %}
+                <div class="summary-thumb-fallback">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+            {% endif %}
         </div>
-        <div class="small text-muted d-none d-md-block">
-            <i class="fa-regular fa-calendar me-1"></i> {{ record.created_at[:16] }}
+
+        <div class="summary-meta-grid">
+            <div class="summary-meta-item">
+                <span class="summary-meta-label">Document Type</span>
+                <span class="summary-meta-value">{{ record.document_type }}</span>
+            </div>
+            <div class="summary-meta-item">
+                <span class="summary-meta-label">Screening ID</span>
+                <div class="summary-id-wrap">
+                    <span class="code-mono summary-meta-value">{{ record.verification_code }}</span>
+                    <button type="button" class="btn-copy-id" onclick="copyToClipboard('{{ record.verification_code }}', this)" title="Copy Screening ID" aria-label="Copy Screening ID">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="summary-meta-item summary-date-item">
+                <span class="summary-meta-label">Screened On</span>
+                <span class="summary-meta-value">{{ record.created_at[:16] }}</span>
+            </div>
         </div>
     </div>
-    <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
-        <a href="{{ url_for('report', code=record.verification_code) }}" target="_blank" class="btn-electric">
-            <i class="fa-solid fa-file-arrow-down"></i> Export Report (PDF)
-        </a>
-        <a href="{{ url_for('compare', base=record.verification_code) }}" class="btn-subtle">
-            <i class="fa-solid fa-code-compare"></i> Compare
-        </a>
-        <a href="{{ url_for('upload') }}" class="btn-subtle">
-            <i class="fa-solid fa-plus"></i> New Screening
-        </a>
+
+    <div class="summary-bar-right">
+        <div class="summary-status-group">
+            <span class="summary-meta-label">Result</span>
+            {% if is_gatekeeper_blocked %}
+                {% if gatekeeper.status in ['UNREADABLE', 'UNABLE_TO_IDENTIFY', 'UNABLE_TO_VERIFY_TYPE'] %}
+                    <span class="summary-result-pill pill-med"><i class="fa-solid fa-triangle-exclamation"></i> Unable to Verify Type</span>
+                {% else %}
+                    <span class="summary-result-pill pill-high"><i class="fa-solid fa-ban"></i> No Identity Document Detected</span>
+                {% endif %}
+            {% elif risk.score <= 25 %}
+                <span class="summary-result-pill pill-low"><i class="fa-solid fa-circle-check"></i> Likely Genuine</span>
+            {% elif risk.score <= 55 %}
+                <span class="summary-result-pill pill-med"><i class="fa-solid fa-circle-exclamation"></i> Requires Verification</span>
+            {% else %}
+                <span class="summary-result-pill pill-high"><i class="fa-solid fa-triangle-exclamation"></i> Fake Identity Detected</span>
+            {% endif %}
+        </div>
+
+        <div class="summary-score-group">
+            <span class="summary-meta-label">Risk Score</span>
+            {% if is_gatekeeper_blocked %}
+                <span class="summary-score-value muted">N/A</span>
+            {% else %}
+                <span class="summary-score-value {{ bar_tier_class }}">{{ risk.score }}<span>/100</span></span>
+            {% endif %}
+        </div>
     </div>
+</div>
+
+<!-- Aligned Horizontal Action Buttons Row -->
+<div class="result-actions-row">
+    <a href="{{ url_for('dashboard') }}" class="btn">
+        <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+    </a>
+    <a href="{{ url_for('compare', base=record.verification_code) }}" class="btn">
+        <i class="fa-solid fa-code-compare"></i> Compare
+    </a>
+    <a href="{{ url_for('report', code=record.verification_code) }}" target="_blank" class="btn pri">
+        <i class="fa-solid fa-file-arrow-down"></i> Export Report (PDF)
+    </a>
 </div>
 
 {% if is_gatekeeper_blocked %}
@@ -48,7 +112,7 @@
                 </div>
             {% else %}
                 <div class="rounded-circle p-3 d-flex align-items-center justify-content-center" style="background-color: rgba(244, 63, 94, 0.15); width: 56px; height: 56px;">
-                    <i class="fa-solid fa-shield-xmark text-danger fs-3"></i>
+                    <i class="fa-solid fa-ban text-danger fs-3"></i>
                 </div>
             {% endif %}
             <div>
@@ -750,7 +814,7 @@
                     <i class="fa-solid fa-shield text-primary me-1"></i> Screening Standard:
                 </div>
                 <p class="small text-muted mb-0" style="font-size: 0.78rem;">
-                    DocSec AI performs deterministic optical, geometric, and cryptographic preliminary screening. Final regulatory compliance or legal identification requires authorized institutional review.
+                    DocScreen AI performs deterministic optical, geometric, and cryptographic preliminary screening. Final regulatory compliance or legal identification requires authorized institutional review.
                 </p>
             </div>
         </div>
@@ -764,7 +828,7 @@
     <div class="accordion accordion-flush" id="techAccordion">
         <div class="accordion-item bg-transparent border-0">
             <h2 class="accordion-header">
-                <button class="accordion-button collapsed px-0 py-1 bg-transparent text-secondary small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTechData">
+                <button class="accordion-button collapsed px-0 py-1 bg-transparent text-secondary small fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTechData" aria-expanded="false">
                     <i class="fa-solid fa-sliders text-primary me-2"></i> Technical Diagnostics &amp; Raw OCR Stream
                 </button>
             </h2>
@@ -792,4 +856,5 @@
     </div>
 </div>
 {% endif %}
+</div>
 {% endblock %}

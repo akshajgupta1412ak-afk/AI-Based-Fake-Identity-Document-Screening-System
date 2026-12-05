@@ -7,37 +7,24 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------
-    // 0. Theme Toggle System (Sun-to-Moon Active Theme Toggle)
+    // 0. Theme Toggle System (Deferred to base.html unified toggle when present)
     // -------------------------------------------------------------
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    const themeIcon = document.getElementById('theme-toggle-icon');
+    const unifiedThemeBtn = document.getElementById('theme');
+    if (!unifiedThemeBtn) {
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-toggle-icon');
 
-    function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        try {
-            localStorage.setItem('docsec_theme', theme);
-        } catch (e) {}
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try {
+                localStorage.setItem('docsec_theme', theme);
+            } catch (e) {}
 
-        if (themeIcon) {
-            if (theme === 'light') {
-                // Light mode active: display sun icon
-                themeIcon.className = 'fa-solid fa-sun';
-                if (themeBtn) {
-                    themeBtn.setAttribute('title', 'Switch to Dark Mode');
-                    themeBtn.setAttribute('aria-label', 'Current theme: light. Click to switch to dark mode.');
-                }
-            } else {
-                // Dark mode active: display moon icon
-                themeIcon.className = 'fa-solid fa-moon';
-                if (themeBtn) {
-                    themeBtn.setAttribute('title', 'Switch to Light Mode');
-                    themeBtn.setAttribute('aria-label', 'Current theme: dark. Click to switch to light mode.');
-                }
+            if (themeIcon && themeIcon.tagName && themeIcon.tagName.toLowerCase() === 'i') {
+                themeIcon.className = theme === 'light' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
             }
         }
-    }
 
-    function initTheme() {
         let savedTheme = 'dark';
         try {
             savedTheme = localStorage.getItem('docsec_theme') || 'dark';
@@ -47,13 +34,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (themeBtn) {
             themeBtn.addEventListener('click', () => {
                 const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-                const nextTheme = (currentTheme === 'light') ? 'dark' : 'light';
-                applyTheme(nextTheme);
+                applyTheme(currentTheme === 'light' ? 'dark' : 'light');
             });
         }
     }
-
-    initTheme();
 
     // -------------------------------------------------------------
     // 1. Mobile Sidebar Navigation Drawer
@@ -390,6 +374,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+    // Vanilla Accordion Collapse Toggle (for Technical Diagnostics without Bootstrap JS)
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetSel = btn.getAttribute('data-bs-target');
+            if (!targetSel) return;
+            const targetEl = document.querySelector(targetSel);
+            if (!targetEl) return;
+            const isOpen = targetEl.classList.toggle('show');
+            btn.classList.toggle('collapsed', !isOpen);
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
 });
 
 // Helper: Filter History Table (real-time search and dropdown filters)
@@ -424,12 +420,43 @@ function filterTable() {
     }
 }
 
-// Helper: Copy text to clipboard
-function copyToClipboard(text) {
+// Helper: Copy text to clipboard with inline visual confirmation
+function copyToClipboard(text, btnEl) {
     if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-        alert('Copied to clipboard: ' + text);
-    }).catch(err => {
-        console.error('Failed to copy text: ', err);
-    });
+    const indicateCopied = () => {
+        if (btnEl) {
+            if (!btnEl.dataset.origHtml) {
+                btnEl.dataset.origHtml = btnEl.innerHTML;
+            }
+            btnEl.innerHTML = '<i class="fa-solid fa-check"></i>';
+            btnEl.classList.add('is-copied');
+            setTimeout(() => {
+                if (btnEl.dataset.origHtml) {
+                    btnEl.innerHTML = btnEl.dataset.origHtml;
+                }
+                btnEl.classList.remove('is-copied');
+            }, 1500);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(indicateCopied).catch(() => {
+            fallbackCopyText(text);
+            indicateCopied();
+        });
+    } else {
+        fallbackCopyText(text);
+        indicateCopied();
+    }
+}
+
+function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
 }

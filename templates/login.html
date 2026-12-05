@@ -1,60 +1,54 @@
 {% extends "base.html" %}
 
-{% block title %}Analyst Authentication - DocSec AI{% endblock %}
+{% block title %}Analyst Authentication - DocScreen AI{% endblock %}
 {% block page_title %}Analyst Authentication{% endblock %}
 {% block page_subtitle %}Authorized Document Screening &amp; Forensic Console{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center my-4">
-    <div class="col-md-6 col-lg-5">
-        <div class="sec-card p-4">
-            <div class="text-center mb-4">
-                <div class="d-inline-flex p-3 rounded-circle mb-3 bg-subtle" style="border: 1px solid var(--border-color);">
-                    <i class="fa-solid fa-user-shield fa-2x text-primary"></i>
-                </div>
-                <h5 class="text-primary fw-bold mb-1">Analyst Login</h5>
-                <p class="text-secondary small mb-0">Authorized Verification Console Access</p>
+<div class="login-viewport">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-icon-ring">
+                <i class="fa-solid fa-user-shield"></i>
             </div>
+            <h2 class="login-title">Analyst Login</h2>
+            <p class="login-subtitle">Authorized Verification Console Access</p>
+        </div>
 
-            <form action="{{ url_for('login') }}" method="POST">
-                <div class="mb-3">
-                    <label for="username" class="sec-label">Username</label>
-                    <div class="input-group">
-                        <span class="input-group-text border-end-0">
-                            <i class="fa-solid fa-user"></i>
-                        </span>
-                        <input type="text" class="form-control sec-input border-start-0 ps-0" id="username" name="username" placeholder="e.g. admin" required autofocus>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label for="password" class="sec-label">Password</label>
-                    <div class="input-group">
-                        <span class="input-group-text border-end-0">
-                            <i class="fa-solid fa-key"></i>
-                        </span>
-                        <input type="password" class="form-control sec-input border-start-0 ps-0" id="password" name="password" placeholder="Enter password" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-electric w-100 justify-content-center py-2 mb-3">
-                    <i class="fa-solid fa-shield-check"></i> Authenticate &amp; Enter
-                </button>
-            </form>
-
-            <div class="p-3 rounded mb-3 bg-subtle text-center">
-                <div class="d-flex align-items-center justify-content-center gap-1 mb-1">
-                    <i class="fa-solid fa-circle-info text-primary small"></i>
-                    <strong class="small text-primary">Default Demo Credentials</strong>
-                </div>
-                <div class="text-secondary small">
-                    Username: <code class="code-mono">admin</code> &nbsp;|&nbsp; 
-                    Password: <code class="code-mono">admin123</code>
+        <form action="{{ url_for('login') }}" method="POST" class="login-form">
+            <div class="login-field-group">
+                <label for="username" class="login-label">Username</label>
+                <div class="login-input-wrap">
+                    <i class="fa-solid fa-user login-input-icon" aria-hidden="true"></i>
+                    <input type="text" class="login-input" id="username" name="username" placeholder="e.g. admin" required autofocus>
                 </div>
             </div>
 
-            <div class="text-center text-muted" style="font-size: 0.75rem;">
-                <i class="fa-solid fa-lock me-1"></i> Passwords secured with PBKDF2-SHA256 cryptographic hashing.
+            <div class="login-field-group">
+                <label for="password" class="login-label">Password</label>
+                <div class="login-input-wrap">
+                    <i class="fa-solid fa-key login-input-icon" aria-hidden="true"></i>
+                    <input type="password" class="login-input" id="password" name="password" placeholder="Enter password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="login-submit-btn">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Authenticate &amp; Enter</span>
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <div class="login-demo-heading">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>Default Demo Credentials</span>
+            </div>
+            <div class="login-demo-creds">
+                Username: <code class="code-mono">admin</code> &nbsp;|&nbsp; Password: <code class="code-mono">admin123</code>
+            </div>
+            <div class="login-security-note">
+                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                <span>Passwords secured with PBKDF2-SHA256 cryptographic hashing.</span>
             </div>
         </div>
     </div>
