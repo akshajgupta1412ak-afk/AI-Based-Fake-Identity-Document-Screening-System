@@ -1671,317 +1671,395 @@ footer strong { font-weight: 500; color: var(--text); }
 }
 
 /* ====================================================================
-   Help & Academic Reference Page (/help, /about)
+   User Guide Page (/help, /about)
    ==================================================================== */
-.help-page-shell {
+.guide-shell {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
   min-width: 0;
   font-family: var(--f);
 }
 
-.help-blueprint-banner {
-  width: 100%;
-  background: #141416;
-  border: 1px solid #262629;
-  border-radius: 10px;
-  padding: 20px 24px;
+.guide-header {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
-.help-blueprint-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
+.guide-header-copy {
+  min-width: 0;
 }
 
-.help-blueprint-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  border: 1px solid #262629;
-  background: #0D0D0D;
-  color: #D4B982;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
+.guide-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  margin: 0 0 6px;
+}
+
+.guide-subtitle {
+  font-size: 14px;
+  color: var(--mute);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.guide-cta {
   flex-shrink: 0;
 }
 
-.help-blueprint-copy {
-  min-width: 0;
-}
-
-.help-banner-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #F3F4F6;
-  margin: 0 0 4px;
-  line-height: 1.4;
-}
-
-.help-banner-desc {
-  font-size: 13.5px;
-  color: #9CA3AF;
-  line-height: 1.5;
-  margin: 0;
-}
-
-.help-blueprint-btn {
-  width: 100%;
-  height: 42px;
-  border-radius: 8px;
-  border: 1px solid #D4B982;
-  background: #D4B982;
-  color: #14120D;
-  font-family: var(--f);
-  font-size: 13.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-decoration: none;
-  transition: filter 0.2s ease, transform 0.15s ease;
-}
-
-.help-blueprint-btn:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  color: #14120D;
-}
-
-.help-main-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 24px;
-  align-items: start;
-  width: 100%;
-  min-width: 0;
-}
-
-.help-left-col,
-.help-right-col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-.help-card {
-  background: #141416;
-  border: 1px solid #262629;
-  border-radius: 10px;
-  padding: 20px;
-  min-width: 0;
-}
-
-.help-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #262629;
-}
-
-.help-card-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #D1D5DB;
-}
-
-.help-card-kicker i {
-  color: #D4B982;
-}
-
-.help-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #0D0D0D;
-  border: 1px solid #262629;
-  color: #9CA3AF;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.help-muted-tag {
-  font-size: 12px;
-  color: #9CA3AF;
-}
-
-.help-synopsis-heading {
-  font-size: 17px;
-  font-weight: 700;
-  color: #F3F4F6;
-  line-height: 1.4;
-  margin: 0 0 8px;
-}
-
-.help-body-text {
-  font-size: 13.5px;
-  color: #9CA3AF;
-  line-height: 1.55;
-  margin: 0;
-}
-
-.synopsis-subgrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-  margin-top: 16px;
-}
-
-.help-stack {
+.guide-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.help-subcard,
-.help-qa-card {
-  background: #0D0D0D;
-  border: 1px solid #262629;
-  border-radius: 10px;
-  padding: 20px;
   min-width: 0;
 }
 
-.help-subcard-title {
+.guide-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.guide-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.guide-section-meta {
+  font-size: 12px;
+  color: var(--mute);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.guide-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+.guide-about-card {
+  padding: 20px 22px;
+}
+
+.guide-about-text {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0;
+  max-width: 82ch;
+}
+
+.guide-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guide-step-top {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guide-step-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  letter-spacing: 0.04em;
+}
+
+.guide-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-icon-box.small {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.guide-icon-box svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide-card-title {
   font-size: 14px;
-  font-weight: 700;
-  color: #F3F4F6;
-  margin: 0 0 10px;
-  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.35;
 }
 
-.help-subcard-title i {
-  color: #D4B982;
+.guide-card-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--mute);
+  margin: 0;
+  overflow-wrap: break-word;
 }
 
-.help-bullet-list {
+.guide-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left-width: 3px;
+}
+
+.guide-result-card.status-genuine {
+  border-left-color: var(--ok);
+}
+
+.guide-result-card.status-review {
+  border-left-color: var(--warn);
+}
+
+.guide-result-card.status-suspicious {
+  border-left-color: var(--bad);
+}
+
+.guide-result-card.status-neutral {
+  border-left-color: var(--mute);
+}
+
+.guide-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.guide-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.guide-status-pill.pill-genuine {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+}
+
+.guide-status-pill.pill-review {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, var(--line));
+}
+
+.guide-status-pill.pill-suspicious {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+}
+
+.guide-status-pill.pill-neutral {
+  color: var(--mute);
+  border-color: var(--line);
+}
+
+.guide-score-range {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.guide-backend-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.guide-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.guide-callout p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+.guide-callout strong {
+  color: var(--text);
+}
+
+.guide-callout em {
+  color: var(--text);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.guide-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide-check-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-supported-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.guide-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+
+.guide-spec-list {
   margin: 0;
   padding-left: 18px;
-  color: #9CA3AF;
   font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+.guide-spec-list li + li {
+  margin-top: 4px;
+}
+
+.guide-spec-list strong {
+  color: var(--text);
+}
+
+.guide-notice {
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12.5px;
   line-height: 1.55;
+  color: var(--mute);
 }
 
-.help-bullet-list li {
-  margin-bottom: 6px;
-  overflow-wrap: break-word;
-}
-
-.help-bullet-list li:last-child {
-  margin-bottom: 0;
-}
-
-.help-bullet-list strong {
-  color: #E5E7EB;
-}
-
-.help-item-title,
-.help-qa-question {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  color: #F3F4F6;
-  line-height: 1.45;
-  margin-bottom: 6px;
-}
-
-.help-item-desc,
-.help-qa-answer {
-  font-size: 13.5px;
-  color: #9CA3AF;
-  line-height: 1.55;
-  margin: 0;
-  overflow-wrap: break-word;
-}
-
-.help-qa-answer strong {
-  color: #E5E7EB;
-}
-
-/* Light Theme Support for /login and /help */
-[data-theme="light"] .login-card,
-[data-theme="light"] .help-blueprint-banner,
-[data-theme="light"] .help-card {
+/* Light Theme Support for /login and User Guide */
+[data-theme="light"] .login-card {
   background: var(--panel);
   border-color: var(--line);
 }
 [data-theme="light"] .login-icon-ring,
 [data-theme="light"] .login-input,
-[data-theme="light"] .login-demo-creds .code-mono,
-[data-theme="light"] .help-blueprint-icon,
-[data-theme="light"] .help-pill,
-[data-theme="light"] .help-subcard,
-[data-theme="light"] .help-qa-card {
+[data-theme="light"] .login-demo-creds .code-mono {
   background: var(--panel2);
   border-color: var(--line);
 }
 [data-theme="light"] .login-title,
 [data-theme="light"] .login-label,
 [data-theme="light"] .login-input,
-[data-theme="light"] .login-demo-heading,
-[data-theme="light"] .help-banner-title,
-[data-theme="light"] .help-card-kicker,
-[data-theme="light"] .help-synopsis-heading,
-[data-theme="light"] .help-subcard-title,
-[data-theme="light"] .help-item-title,
-[data-theme="light"] .help-qa-question,
-[data-theme="light"] .help-bullet-list strong,
-[data-theme="light"] .help-qa-answer strong {
+[data-theme="light"] .login-demo-heading {
   color: var(--text);
 }
 [data-theme="light"] .login-subtitle,
 [data-theme="light"] .login-demo-creds,
-[data-theme="light"] .login-security-note,
-[data-theme="light"] .help-banner-desc,
-[data-theme="light"] .help-body-text,
-[data-theme="light"] .help-bullet-list,
-[data-theme="light"] .help-item-desc,
-[data-theme="light"] .help-qa-answer,
-[data-theme="light"] .help-pill,
-[data-theme="light"] .help-muted-tag {
+[data-theme="light"] .login-security-note {
   color: var(--mute);
 }
-[data-theme="light"] .login-footer,
-[data-theme="light"] .help-card-header {
+[data-theme="light"] .login-footer {
   border-color: var(--line);
 }
-[data-theme="light"] .login-submit-btn,
-[data-theme="light"] .help-blueprint-btn {
+[data-theme="light"] .login-submit-btn {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-ink);
 }
 
-@media (max-width: 960px) {
-  .help-main-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1024px) {
+  .guide-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (max-width: 720px) {
-  .synopsis-subgrid {
+  .guide-steps-grid,
+  .guide-results-grid,
+  .guide-checks-grid,
+  .guide-supported-grid {
     grid-template-columns: 1fr;
   }
   .login-card {

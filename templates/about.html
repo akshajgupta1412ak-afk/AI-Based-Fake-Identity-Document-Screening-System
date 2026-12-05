@@ -1,190 +1,277 @@
 {% extends "base.html" %}
 
-{% block title %}Help & Viva Voce Guide - DocScreen AI{% endblock %}
-{% block page_title %}Help &amp; Academic Reference{% endblock %}
-{% block page_subtitle %}Document screening methodology, system boundaries, and College Viva Voce reference guide.{% endblock %}
+{% block title %}User Guide – DocScreen AI{% endblock %}
+{% block page_title %}User Guide{% endblock %}
+{% block page_subtitle %}A simple guide to understanding and using DocScreen AI.{% endblock %}
 
 {% block content %}
-<div class="help-page-shell">
-    <!-- Top Interactive System Blueprint Banner -->
-    <div class="help-blueprint-banner">
-        <div class="help-blueprint-top">
-            <div class="help-blueprint-icon">
-                <i class="fa-solid fa-diagram-project"></i>
-            </div>
-            <div class="help-blueprint-copy">
-                <h2 class="help-banner-title">Interactive System Blueprint &amp; Procedure Flowchart</h2>
-                <p class="help-banner-desc">Explore the dedicated interactive toggle switch, problem statement, core objectives, and 9-stage procedure flowchart on the Overview page.</p>
-            </div>
+<div class="guide-shell">
+    <!-- 1. Page Header -->
+    <div class="guide-header">
+        <div class="guide-header-copy">
+            <h2 class="guide-title">User Guide</h2>
+            <p class="guide-subtitle">A simple guide to understanding and using DocScreen AI.</p>
         </div>
-        <a href="{{ url_for('dashboard') }}?blueprint=1#blueprint-toggle-hero" class="help-blueprint-btn">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-            <span>Open Interactive Blueprint &amp; Flowchart</span>
+        <a href="{{ url_for('upload') }}" class="btn pri guide-cta">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            New Screening
         </a>
     </div>
 
-    <!-- Main Balanced Two-Column Grid -->
-    <div class="help-main-grid">
-        <!-- Left Column: Project Synopsis, 8 Checkpoints & Boundaries -->
-        <div class="help-left-col">
-            <!-- B.Tech CSE Cybersecurity Project Synopsis -->
-            <section class="help-card">
-                <div class="help-card-header">
-                    <div class="help-card-kicker">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                        <span>B.Tech CSE Cybersecurity Project Synopsis</span>
-                    </div>
-                    <span class="help-pill">Cybersecurity Platform</span>
+    <!-- 2. About DocScreen AI -->
+    <section class="guide-section" aria-labelledby="guide-about-heading">
+        <div class="guide-section-head">
+            <h3 id="guide-about-heading" class="guide-section-title">About DocScreen AI</h3>
+            <span class="guide-section-meta">Overview</span>
+        </div>
+        <div class="guide-card guide-about-card">
+            <p class="guide-about-text">
+                DocScreen AI is a web-based identity document screening platform that analyzes uploaded documents using OCR, image analysis, document checks, and risk assessment to identify potentially suspicious indicators. Every submission passes through automated pre-screening and forensic checkpoints to produce an explainable screening report.
+            </p>
+        </div>
+    </section>
+
+    <!-- 3. How It Works -->
+    <section class="guide-section" aria-labelledby="guide-steps-heading">
+        <div class="guide-section-head">
+            <h3 id="guide-steps-heading" class="guide-section-title">How It Works</h3>
+            <span class="guide-section-meta">4-Step Workflow</span>
+        </div>
+        <div class="guide-steps-grid">
+            <div class="guide-card guide-step-card">
+                <div class="guide-step-top">
+                    <span class="guide-step-num">01</span>
+                    <span class="guide-icon-box" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M7 10h4M7 14h6"></path></svg>
+                    </span>
                 </div>
+                <h4 class="guide-card-title">Select Document</h4>
+                <p class="guide-card-desc">Choose the appropriate document category before submitting a file for screening.</p>
+            </div>
 
-                <h3 class="help-synopsis-heading">AI-Based Fake Identity &amp; Document Screening System</h3>
-                <p class="help-body-text">
-                    A lightweight, robust web-based document security screening platform designed to assist verification officers in screening identity documents for signs of digital alteration, expiration, syntax irregularities, and synthetic registry mismatches using transparent rule-based logic and computer vision forensics.
-                </p>
-
-                <!-- Proper 2-Column Sub-Card Grid -->
-                <div class="synopsis-subgrid">
-                    <div class="help-subcard">
-                        <h4 class="help-subcard-title">
-                            <i class="fa-solid fa-bullseye"></i>
-                            <span>Core Objectives</span>
-                        </h4>
-                        <ul class="help-bullet-list">
-                            <li>Extract text fields using optical character recognition (OCR).</li>
-                            <li>Screen for visual alteration anomalies with OpenCV.</li>
-                            <li>Track document file modifications via SHA-256 integrity checks.</li>
-                            <li>Calculate an explainable 0–100 risk score without opaque black-box ML.</li>
-                        </ul>
-                    </div>
-
-                    <div class="help-subcard">
-                        <h4 class="help-subcard-title">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <span>Security Best Practices</span>
-                        </h4>
-                        <ul class="help-bullet-list">
-                            <li>PBKDF2-SHA256 password hashing for analyst authentication.</li>
-                            <li>MIME-type &amp; 5MB file-size upload restriction.</li>
-                            <li>Parameterized SQLite queries to prevent SQL Injection.</li>
-                            <li>HTTPOnly session cookies and secure headers.</li>
-                        </ul>
-                    </div>
+            <div class="guide-card guide-step-card">
+                <div class="guide-step-top">
+                    <span class="guide-step-num">02</span>
+                    <span class="guide-icon-box" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"></path><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"></path></svg>
+                    </span>
                 </div>
-            </section>
+                <h4 class="guide-card-title">Upload File</h4>
+                <p class="guide-card-desc">Upload a supported document in JPG, JPEG, PNG, or PDF format (up to 5 MB; PDFs up to 5 pages).</p>
+            </div>
 
-            <!-- 8-Checkpoint Pipeline Details -->
-            <section class="help-card">
-                <div class="help-card-header">
-                    <div class="help-card-kicker">
-                        <i class="fa-solid fa-diagram-project"></i>
-                        <span>The 8 Independent Screening Checkpoints</span>
-                    </div>
-                    <span class="help-muted-tag">Pipeline Architecture</span>
+            <div class="guide-card guide-step-card">
+                <div class="guide-step-top">
+                    <span class="guide-step-num">03</span>
+                    <span class="guide-icon-box" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                    </span>
                 </div>
+                <h4 class="guide-card-title">Automated Screening</h4>
+                <p class="guide-card-desc">The system processes the upload through pre-screening, OCR, visual analysis, and validation checks.</p>
+            </div>
 
-                <div class="help-stack">
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 1: Image Quality &amp; Sharpness</div>
-                        <p class="help-item-desc">Evaluates Laplacian focus variance, resolution thresholds, and optical contrast to verify scan adequacy before security analysis.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 2: OCR &amp; Information Extraction</div>
-                        <p class="help-item-desc">Extracts identity fields (Name, ID Number, Dates) using regex syntax parsing and confidence estimation.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 3: Field Consistency</div>
-                        <p class="help-item-desc">Validates date chronology (e.g. Issue Date before Expiry Date, valid DOB) and document syntax patterns.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 4: Document Structure</div>
-                        <p class="help-item-desc">Verifies expected structural components, layout margins, and field completeness conforming to document type.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 5: Alteration Indicators (OpenCV)</div>
-                        <p class="help-item-desc">Screens for copy-paste splicing, overlaid rectangular bounding boxes, and Error Level Analysis (ELA) recompression disparity.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 6: AI / Synthetic Indicators</div>
-                        <p class="help-item-desc">Analyzes diffusion generation noise, baseline typography jitter, and generative synthetic patterns.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 7: Record Match (Local Demo Registry)</div>
-                        <p class="help-item-desc">Cross-references a synthetic reference registry. Clarification: Absence of record indicates unverified status, NOT automatic fraud.</p>
-                    </div>
-
-                    <div class="help-subcard">
-                        <div class="help-item-title">Checkpoint 8: File Integrity (SHA-256 Digest)</div>
-                        <p class="help-item-desc">Tracks cryptographic hash of document bytes to detect modified re-uploads across screening sessions.</p>
-                    </div>
+            <div class="guide-card guide-step-card">
+                <div class="guide-step-top">
+                    <span class="guide-step-num">04</span>
+                    <span class="guide-icon-box" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+                    </span>
                 </div>
-            </section>
+                <h4 class="guide-card-title">Review Results</h4>
+                <p class="guide-card-desc">View the screening classification, 0–100 risk score, detailed observations, compare view, and PDF report.</p>
+            </div>
+        </div>
+    </section>
 
-            <!-- Academic Boundaries -->
-            <section class="help-card">
-                <div class="help-card-header">
-                    <div class="help-card-kicker">
-                        <i class="fa-solid fa-circle-exclamation text-warning"></i>
-                        <span>System Boundaries &amp; Technical Disclaimer</span>
-                    </div>
-                </div>
-                <ul class="help-bullet-list">
-                    <li><strong>Preliminary Screening Prototype:</strong> This tool is engineered to triage and flag anomalies; it does not claim to definitively prove document authenticity.</li>
-                    <li><strong>Local Demo Registry:</strong> Contains synthetic SQLite records for academic demonstrations. It does not access real government, law enforcement, or official identity databases.</li>
-                    <li><strong>SHA-256 Cryptographic Fingerprint:</strong> Tracks file tampering relative to previously stored files, but does not prove original document authenticity.</li>
-                    <li><strong>Human-in-the-Loop:</strong> Final verification decisions should always be confirmed through authorized manual or primary issuing authorities.</li>
-                </ul>
-            </section>
+    <!-- 4. Understanding Your Results -->
+    <section class="guide-section" aria-labelledby="guide-results-heading">
+        <div class="guide-section-head">
+            <h3 id="guide-results-heading" class="guide-section-title">Understanding Your Results</h3>
+            <span class="guide-section-meta">Classifications &amp; Score Ranges</span>
         </div>
 
-        <!-- Right Column: College Viva Cheat Sheet -->
-        <aside class="help-right-col">
-            <section class="help-card">
-                <div class="help-card-header">
-                    <div class="help-card-kicker">
-                        <i class="fa-solid fa-lightbulb text-warning"></i>
-                        <span>College Viva Cheat Sheet</span>
-                    </div>
-                    <span class="help-pill">Quick Q&amp;A</span>
+        <div class="guide-results-grid">
+            <article class="guide-card guide-result-card status-genuine">
+                <div class="guide-result-top">
+                    <span class="guide-status-pill pill-genuine">Likely Genuine</span>
+                    <span class="guide-score-range">Score 0–25 · Low Risk</span>
                 </div>
+                <div class="guide-backend-label">Identity Document Detected – Likely Genuine</div>
+                <p class="guide-card-desc">No significant suspicious indicators were identified during screening. This does not guarantee authenticity.</p>
+            </article>
 
-                <div class="help-stack">
-                    <div class="help-qa-card">
-                        <strong class="help-qa-question">Q1: How does SHA-256 hashing help?</strong>
-                        <p class="help-qa-answer">It generates a unique cryptographic fingerprint of document bytes. If a user modifies even a single pixel or text digit and re-uploads, the hash changes completely. It verifies byte integrity, not original authenticity.</p>
-                    </div>
-
-                    <div class="help-qa-card">
-                        <strong class="help-qa-question">Q2: How does OpenCV detect tampering?</strong>
-                        <p class="help-qa-answer">Through Error Level Analysis (ELA) which highlights JPEG recompression differences between pasted patches and the original document background, plus contour box detection.</p>
-                    </div>
-
-                    <div class="help-qa-card">
-                        <strong class="help-qa-question">Q3: Why 3 calibrated risk tiers?</strong>
-                        <p class="help-qa-answer">
-                            <strong>0–25 (Likely Genuine):</strong> No significant anomalies.<br>
-                            <strong>26–55 (Requires Verification):</strong> Unverified registry record or expired dates.<br>
-                            <strong>56–100 (Suspicious):</strong> Strong tampering or AI generative artifacts.
-                        </p>
-                    </div>
-
-                    <div class="help-qa-card">
-                        <strong class="help-qa-question">Q4: Why transparent rule-based logic?</strong>
-                        <p class="help-qa-answer">In high-stakes security, black-box deep learning models produce unexplainable hallucinations. Rule-based forensic scoring gives exact reasons for every flag.</p>
-                    </div>
-
-                    <div class="help-qa-card">
-                        <strong class="help-qa-question">Q5: What if the database record is missing?</strong>
-                        <p class="help-qa-answer">Missing registry match adds zero fraud penalty (marking it Requires Verification), and NEVER marks a document as Suspicious or Fake by itself.</p>
-                    </div>
+            <article class="guide-card guide-result-card status-review">
+                <div class="guide-result-top">
+                    <span class="guide-status-pill pill-review">Requires Verification</span>
+                    <span class="guide-score-range">Score 26–55 · Medium Risk</span>
                 </div>
-            </section>
-        </aside>
+                <div class="guide-backend-label">Identity Document Detected – Requires Verification</div>
+                <p class="guide-card-desc">Some information or screening indicators require additional checking, such as missing fields, expired dates, or unverified registry details.</p>
+            </article>
+
+            <article class="guide-card guide-result-card status-suspicious">
+                <div class="guide-result-top">
+                    <span class="guide-status-pill pill-suspicious">Fake Identity Detected / Suspicious</span>
+                    <span class="guide-score-range">Score 56–100 · High Risk</span>
+                </div>
+                <div class="guide-backend-label">Fake Identity Document Detected (SUSPICIOUS)</div>
+                <p class="guide-card-desc">The screening system identified multiple suspicious indicators across visual alteration, synthetic generation, or data checks that require investigation.</p>
+            </article>
+
+            <article class="guide-card guide-result-card status-neutral">
+                <div class="guide-result-top">
+                    <span class="guide-status-pill pill-neutral">No Identity Document Detected</span>
+                    <span class="guide-score-range">N/A · Scoring Halted</span>
+                </div>
+                <div class="guide-backend-label">Pre-Screening Gatekeeper Rejection</div>
+                <p class="guide-card-desc">The uploaded file was not recognized as a supported identity document. Risk scoring is stopped immediately so non-document uploads are never rated as fake identities.</p>
+            </article>
+        </div>
+
+        <div class="guide-callout">
+            <span class="guide-icon-box small" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+            </span>
+            <p>
+                <strong>Key distinction:</strong> <em>Fake Identity Document Detected</em> means an identity document failed forensic or consistency checks (score 56–100), whereas <em>No Identity Document Detected</em> means the uploaded file was not recognized as an identity document and risk scoring did not run. Severely blurry or unreadable scans may pause as <em>Unable to Verify Document Type</em> so a clearer file can be uploaded.
+            </p>
+        </div>
+    </section>
+
+    <!-- 5. What the System Checks -->
+    <section class="guide-section" aria-labelledby="guide-checks-heading">
+        <div class="guide-section-head">
+            <h3 id="guide-checks-heading" class="guide-section-title">What the System Checks</h3>
+            <span class="guide-section-meta">Implemented Screening Modules</span>
+        </div>
+
+        <div class="guide-checks-grid">
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 11a3 3 0 00-3 3v3M15 14v-1a3 3 0 00-6 0"></path><path d="M6.5 16.5A7 7 0 0119 12v2M4 12a8 8 0 0115.4-3"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">SHA-256</h4>
+                </div>
+                <p class="guide-card-desc">Creates a cryptographic fingerprint of the uploaded file bytes to detect duplicate submissions or modified re-uploads.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M10 5v14M7 19h10"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">OCR</h4>
+                </div>
+                <p class="guide-card-desc">Extracts readable text and key document fields such as name, document number, and dates, with visual fallback if OCR binaries are unavailable.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.5"></circle><path d="M21 16l-5-4-4 3-3-2-6 5"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">Image Quality</h4>
+                </div>
+                <p class="guide-card-desc">Examines minimum resolution, focus sharpness, exposure brightness, aspect ratio, and edge readability before assessment.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"></path><path d="M4 6h1M4 12h1M4 18h1"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">Document Structure</h4>
+                </div>
+                <p class="guide-card-desc">Checks field completeness, expected identifier formats, and date chronology across birth, issue, and expiry dates.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">Image Alteration Analysis</h4>
+                </div>
+                <p class="guide-card-desc">Screens for potential visual manipulation using Error Level Analysis (ELA) recompression checks and spliced rectangular patch detection.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">AI-Generated Image Screening</h4>
+                </div>
+                <p class="guide-card-desc">Checks image metadata tags, flat-region diffusion noise, baseline typography drift, and repetitive synthetic text patterns.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">Registry Reference Check</h4>
+                </div>
+                <p class="guide-card-desc">Cross-references extracted identifiers against the application's built-in reference table; missing entries mark a record unverified rather than fraudulent.</p>
+            </div>
+
+            <div class="guide-card guide-check-card">
+                <div class="guide-check-head">
+                    <span class="guide-icon-box small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"></path><path d="M12 8v4l3 2"></path></svg>
+                    </span>
+                    <h4 class="guide-card-title">Risk Assessment</h4>
+                </div>
+                <p class="guide-card-desc">Combines findings from all checkpoints into an explainable 0–100 risk score with clear supporting reasons.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Supported Documents and Formats -->
+    <section class="guide-section" aria-labelledby="guide-supported-heading">
+        <div class="guide-section-head">
+            <h3 id="guide-supported-heading" class="guide-section-title">Supported Documents and Formats</h3>
+            <span class="guide-section-meta">Upload Specifications</span>
+        </div>
+
+        <div class="guide-supported-grid">
+            <div class="guide-card">
+                <h4 class="guide-card-title">Document Categories</h4>
+                <div class="guide-tag-list">
+                    <span class="guide-tag">Identity Card</span>
+                    <span class="guide-tag">Passport</span>
+                    <span class="guide-tag">Driving Licence</span>
+                    <span class="guide-tag">College / Student ID</span>
+                    <span class="guide-tag">Certificate</span>
+                    <span class="guide-tag">Other Document</span>
+                </div>
+                <p class="guide-card-desc">Pre-screening recognizes standard card, passport (including MRZ), and national ID layouts such as Aadhaar, PAN, and Voter ID cards.</p>
+            </div>
+
+            <div class="guide-card">
+                <h4 class="guide-card-title">Accepted File Formats &amp; Limits</h4>
+                <div class="guide-tag-list">
+                    <span class="guide-tag">JPG</span>
+                    <span class="guide-tag">JPEG</span>
+                    <span class="guide-tag">PNG</span>
+                    <span class="guide-tag">PDF</span>
+                </div>
+                <ul class="guide-spec-list">
+                    <li><strong>Maximum file size:</strong> 5 MB per upload.</li>
+                    <li><strong>PDF uploads:</strong> Unencrypted, non-password-protected PDFs up to 5 pages (page 1 analyzed).</li>
+                    <li><strong>Image resolution:</strong> Minimum 240 × 160 px (at least 40,000 pixels) with legible contrast.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Important Notice -->
+    <div class="guide-notice" role="note">
+        DocScreen AI provides preliminary automated screening. Results should be treated as indicators for further verification, not as official proof of identity or document authenticity.
     </div>
 </div>
 {% endblock %}

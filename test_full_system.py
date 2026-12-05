@@ -120,8 +120,8 @@ def run_full_test():
     # 11. Test Help route
     res_help = client.get('/help')
     assert res_help.status_code == 200
-    assert b"Viva Voce" in res_help.data
-    print("[PASS] 11. Help Module: Viva Voce cheat sheet & methodology loaded.")
+    assert b"User Guide" in res_help.data and b"Viva" not in res_help.data
+    print("[PASS] 11. Help Module: User Guide loaded cleanly without Viva/FAQ content.")
 
     # 12. Check database rows
     conn = get_db_connection()
