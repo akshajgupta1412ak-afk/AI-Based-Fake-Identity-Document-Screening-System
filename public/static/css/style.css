@@ -745,100 +745,371 @@ footer strong { font-weight: 500; color: var(--text); }
 }
 
 /* ====================================================================
-   Result Page — Summary Card, Risk Scale & Components
+   Result Page — Document Screening Assessment Card & Risk Scale
    ==================================================================== */
 .result-summary-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  padding: 24px 28px;
+  background: #14161A;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 26px 30px;
   margin-bottom: 28px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
-.result-classification-badge {
+
+.assessment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.assessment-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2e4e9;
+}
+
+.assessment-card-title i {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.assessment-card-pills {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.15rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 6px;
-  letter-spacing: .02em;
 }
-.result-status-text {
-  font-size: 13.5px;
-  color: var(--mute);
-  margin-top: 6px;
+
+.assessment-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e7eb;
+  font-size: 12.5px;
   font-weight: 500;
 }
-.risk-score-display {
-  font-family: var(--serif);
-  font-size: 52px;
-  line-height: 1;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+
+.assessment-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: start;
 }
-.risk-indicator-bar-wrapper {
-  position: relative;
-  margin: 18px 0 10px;
+
+.assessment-left-col {
+  min-width: 0;
 }
-.risk-indicator-track {
-  height: 8px;
-  border-radius: 4px;
+
+.assessment-alert-row {
   display: flex;
-  overflow: hidden;
-  background: var(--panel2);
-  border: 1px solid var(--line);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 }
-.risk-segment {
-  height: 100%;
+
+.assessment-alert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.25;
 }
-.risk-segment.segment-low {
-  flex: 25;
-  background: var(--ok);
+
+.assessment-alert-badge.badge-suspicious {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid #ef4444;
+  color: #ff6b6b !important;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.28), inset 0 0 12px rgba(239, 68, 68, 0.08);
 }
-.risk-segment.segment-med {
-  flex: 30;
-  background: var(--warn);
+
+.assessment-alert-badge.badge-review {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid #f59e0b;
+  color: #fbbf24 !important;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.24), inset 0 0 12px rgba(245, 158, 11, 0.08);
 }
-.risk-segment.segment-high {
-  flex: 45;
-  background: var(--bad);
+
+.assessment-alert-badge.badge-genuine {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid #22c55e;
+  color: #4ade80 !important;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.24), inset 0 0 12px rgba(34, 197, 94, 0.08);
 }
-.risk-indicator-marker {
-  position: absolute;
-  top: -4px;
-  transform: translateX(-50%);
-  pointer-events: none;
+
+.assessment-range-text {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #f3f4f6;
 }
-.risk-indicator-pin {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 6px rgba(0,0,0,0.6);
+
+.assessment-status-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
+
+.assessment-status-sub.status-high { color: #f87171; }
+.assessment-status-sub.status-med  { color: #fbbf24; }
+.assessment-status-sub.status-low  { color: #4ade80; }
+
+.assessment-summary-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+
+.assessment-summary-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+
+.assessment-summary-label i {
+  color: var(--accent);
+}
+
+.assessment-summary-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e5e7eb;
+}
+
+.assessment-score-panel {
+  text-align: right;
+  min-width: 195px;
+  padding-top: 2px;
+}
+
+.assessment-score-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+
+.risk-score-display {
+  font-family: var(--f);
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+}
+
+.risk-score-display.tier-high {
+  color: #ff4d4f;
+  text-shadow: 0 0 26px rgba(239, 68, 68, 0.55);
+}
+
+.risk-score-display.tier-med {
+  color: #fbbf24;
+  text-shadow: 0 0 24px rgba(245, 158, 11, 0.48);
+}
+
+.risk-score-display.tier-low {
+  color: #22c55e;
+  text-shadow: 0 0 24px rgba(34, 197, 94, 0.48);
+}
+
+.risk-score-denom {
+  font-size: 22px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-shadow: none;
+  margin-left: 2px;
+}
+
+.assessment-risk-sublabel {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.assessment-risk-sublabel.tier-high { color: #f87171; }
+.assessment-risk-sublabel.tier-med  { color: #fbbf24; }
+.assessment-risk-sublabel.tier-low  { color: #4ade80; }
+
+.assessment-checkpoints-note {
+  font-size: 12.5px;
+  color: #f3f4f6;
+}
+
+.assessment-scale-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .risk-scale-tiers {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
+
 .risk-scale-tier {
-  color: var(--mute);
-  transition: color 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.86;
+  transition: opacity 0.2s, filter 0.2s;
 }
-.risk-scale-tier.active-low {
-  color: var(--ok) !important;
-  font-weight: 700;
+
+.risk-scale-tier.zone-low { color: #22c55e; }
+.risk-scale-tier.zone-med { color: #f59e0b; }
+.risk-scale-tier.zone-high { color: #ef4444; }
+
+.risk-scale-tier.is-active {
+  opacity: 1;
+  filter: brightness(1.12);
 }
-.risk-scale-tier.active-med {
-  color: var(--warn) !important;
-  font-weight: 700;
+
+.risk-indicator-bar-wrapper {
+  position: relative;
+  margin: 12px 0 10px;
 }
-.risk-scale-tier.active-high {
-  color: var(--bad) !important;
-  font-weight: 700;
+
+.risk-indicator-track {
+  height: 10px;
+  border-radius: 999px;
+  display: flex;
+  overflow: hidden;
+  background: #1c1f24;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.14), 0 0 12px rgba(34, 197, 94, 0.12);
+}
+
+.risk-segment {
+  height: 100%;
+}
+
+.risk-segment.segment-low {
+  flex: 25;
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+}
+
+.risk-segment.segment-med {
+  flex: 30;
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+.risk-segment.segment-high {
+  flex: 45;
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+.risk-indicator-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.risk-indicator-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+}
+
+.risk-indicator-pin.tier-high {
+  background-color: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.9), 0 0 4px rgba(255, 255, 255, 0.7);
+}
+
+.risk-indicator-pin.tier-med {
+  background-color: #f59e0b;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.85), 0 0 4px rgba(255, 255, 255, 0.7);
+}
+
+.risk-indicator-pin.tier-low {
+  background-color: #22c55e;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.85), 0 0 4px rgba(255, 255, 255, 0.7);
+}
+
+.risk-scale-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9ca3af;
+}
+
+/* Light theme adaptation */
+[data-theme="light"] .result-summary-card {
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+[data-theme="light"] .assessment-card-header,
+[data-theme="light"] .assessment-scale-section {
+  border-color: var(--line);
+}
+[data-theme="light"] .assessment-card-title,
+[data-theme="light"] .assessment-summary-text,
+[data-theme="light"] .assessment-range-text,
+[data-theme="light"] .assessment-checkpoints-note {
+  color: #16171a;
+}
+[data-theme="light"] .assessment-type-pill {
+  background: var(--panel2);
+  border-color: var(--line);
+  color: #16171a;
+}
+[data-theme="light"] .assessment-summary-box {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+[data-theme="light"] .risk-score-denom {
+  color: #6b7280;
+}
+
+@media (max-width: 768px) {
+  .result-summary-card { padding: 20px; }
+  .assessment-summary-grid { grid-template-columns: 1fr; gap: 20px; }
+  .assessment-score-panel { text-align: left; }
+  .risk-score-display { font-size: 48px; }
 }
 .doc-preview-wrapper {
   text-align: center;

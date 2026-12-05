@@ -231,129 +231,128 @@
 <!-- ====================================================================
      2 & 3. MAIN RESULT SUMMARY CARD & RISK SCALE
      ==================================================================== -->
-<div class="result-summary-card mb-4">
-    <div class="sec-card-header mb-3 pb-2 border-bottom border-secondary-subtle">
-        <div class="sec-card-title">
-            <i class="fa-solid fa-shield-halved text-primary"></i>
-            Document Screening Assessment
+{% set risk_tier_class = 'tier-low' if risk.score <= 25 else ('tier-med' if risk.score <= 55 else 'tier-high') %}
+<div class="result-summary-card {{ risk_tier_class }} mb-4">
+    <div class="assessment-card-header">
+        <div class="assessment-card-title">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>DOCUMENT SCREENING ASSESSMENT</span>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="assessment-card-pills">
             {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}
-                <span class="badge-status badge-neutral"><i class="fa-solid fa-flask-vial me-1 text-info"></i> SAMPLE – NOT VALID</span>
+                <span class="assessment-type-pill"><i class="fa-solid fa-flask-vial text-info"></i> SAMPLE – NOT VALID</span>
             {% endif %}
-            <span class="badge-status badge-neutral">{{ record.document_type }}</span>
+            <span class="assessment-type-pill">{{ record.document_type }}</span>
         </div>
     </div>
 
-    <div class="row g-4 align-items-start mb-4">
-        <!-- Left: Final Screening Classification, Status, Explanation -->
-        <div class="col-lg-8">
-            <div class="text-secondary small fw-semibold text-uppercase mb-2">
-                Final Screening Classification
-            </div>
-
+    <div class="assessment-summary-grid">
+        <!-- Left: Prominent Status Alert Badge & Assessment Summary -->
+        <div class="assessment-left-col">
             {% if risk.score <= 25 %}
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-status badge-genuine fs-5 px-3 py-2">
-                        <i class="fa-solid fa-circle-check"></i> {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}Identity Document Detected – Likely Genuine (Simulated){% else %}Identity Document Detected – Likely Genuine{% endif %}
+                <div class="assessment-alert-row">
+                    <span class="assessment-alert-badge badge-genuine">
+                        <i class="fa-solid fa-circle-check"></i>
+                        {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}
+                            Identity Document Detected – Likely Genuine (Simulated)
+                        {% else %}
+                            Identity Document Detected – Likely Genuine
+                        {% endif %}
                     </span>
-                    <span class="small text-muted">(Low Risk: 0–25 · Likely Genuine)</span>
+                    <span class="assessment-range-text">(Low Risk: 0–25 · Likely Genuine)</span>
                 </div>
-                <div class="result-status-text text-success fw-semibold">
-                    <i class="fa-solid fa-circle-check me-1"></i> Identity Document Detected — Likely Genuine
+                <div class="assessment-status-sub status-low">
+                    <i class="fa-solid fa-circle-check"></i> Identity Document Detected — Likely Genuine
                 </div>
             {% elif risk.score <= 55 %}
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-status badge-review fs-5 px-3 py-2">
-                        <i class="fa-solid fa-circle-exclamation"></i> Identity Document Detected – Requires Verification
+                <div class="assessment-alert-row">
+                    <span class="assessment-alert-badge badge-review">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        Identity Document Detected – Requires Verification
                     </span>
-                    <span class="small text-muted">(Medium Risk: 26–55 · Requires Further Verification)</span>
+                    <span class="assessment-range-text">(Medium Risk: 26–55 · Requires Further Verification)</span>
                 </div>
-                <div class="result-status-text text-warning fw-semibold">
-                    <i class="fa-solid fa-id-card-clip me-1"></i> Identity Document Detected — Requires Verification
+                <div class="assessment-status-sub status-med">
+                    <i class="fa-solid fa-id-card-clip"></i> Identity Document Detected — Requires Verification
                 </div>
             {% else %}
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge-status badge-suspicious fs-5 px-3 py-2">
-                        <i class="fa-solid fa-triangle-exclamation"></i> Fake Identity Detected
+                <div class="assessment-alert-row">
+                    <span class="assessment-alert-badge badge-suspicious">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        Fake Identity Detected
                     </span>
-                    <span class="small text-muted">(High Risk: 56–100 · Suspicious)</span>
+                    <span class="assessment-range-text">(High Risk: 56–100 · Suspicious)</span>
                 </div>
-                <div class="result-status-text text-danger fw-semibold">
-                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Fake Identity Detected — Suspicious (Indicators Found)
+                <div class="assessment-status-sub status-high">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Fake Identity Detected — Suspicious (Indicators Found)
                 </div>
             {% endif %}
 
-            <!-- Short Explanation of the Result -->
-            <div class="mt-3 p-3 rounded bg-subtle">
-                <div class="small fw-bold text-uppercase text-secondary mb-1">
-                    <i class="fa-solid fa-circle-info text-primary me-1"></i> Assessment Summary:
+            <!-- Assessment Summary Box -->
+            <div class="assessment-summary-box">
+                <div class="assessment-summary-label">
+                    <i class="fa-solid fa-circle-info"></i> Assessment Summary:
                 </div>
-                <p class="text-primary mb-0 small leading-relaxed">
+                <p class="assessment-summary-text">
                     {{ risk.why_this_result }}
                 </p>
             </div>
 
             {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}
-            <div class="mt-3 p-3 rounded bg-subtle border-start border-4 border-info">
-                <div class="d-flex align-items-start gap-2">
-                    <i class="fa-solid fa-flask-vial text-info fs-5 mt-1"></i>
-                    <div>
-                        <strong class="text-primary d-block mb-1">Controlled Demo Mode Notice:</strong>
-                        <span class="text-secondary small">
-                            This result was generated in controlled demonstration mode using a synthetic test fixture clearly labeled <strong>"SAMPLE – NOT VALID"</strong>. 
-                            This is a <strong>simulated demonstration</strong> of the low-risk workflow and <strong>not verified document authenticity</strong>.
-                        </span>
-                    </div>
+            <div class="assessment-summary-box mt-3" style="border-left: 3px solid #38bdf8;">
+                <div class="assessment-summary-label" style="color: #7dd3fc;">
+                    <i class="fa-solid fa-flask-vial"></i> Controlled Demo Mode Notice:
                 </div>
+                <p class="assessment-summary-text">
+                    This result was generated in controlled demonstration mode using a synthetic test fixture clearly labeled <strong>"SAMPLE – NOT VALID"</strong>.
+                    This is a <strong>simulated demonstration</strong> of the low-risk workflow and <strong>not verified document authenticity</strong>.
+                </p>
             </div>
             {% endif %}
         </div>
 
-        <!-- Right: Risk Score Prominent Display -->
-        <div class="col-lg-4 text-lg-end">
-            <div class="text-secondary small fw-semibold text-uppercase mb-1">Risk Score</div>
-            <div class="risk-score-display mb-1" style="color: {{ risk.color_code }};">
-                {{ risk.score }} <span class="fs-5 text-muted fw-normal">/ 100</span>
+        <!-- Right: Highlighted Risk Score Focal Display -->
+        <div class="assessment-score-panel">
+            <div class="assessment-score-kicker">Risk Score</div>
+            <div class="risk-score-display {{ risk_tier_class }}">
+                {{ risk.score }}<span class="risk-score-denom">/100</span>
             </div>
-            <div class="mt-2">
-                <span class="badge-status {% if risk.score <= 25 %}badge-genuine{% elif risk.score <= 55 %}badge-review{% else %}badge-suspicious{% endif %}">
-                    {{ risk.risk_level }}
-                </span>
+            <div class="assessment-risk-sublabel {{ risk_tier_class }}">
+                {{ risk.risk_level }}
             </div>
-            <div class="small text-muted mt-2">
+            <div class="assessment-checkpoints-note">
                 Synthesized across 8 checkpoints
             </div>
         </div>
     </div>
 
-    <!-- 3. Calibrated 3-Segment Risk Track -->
-    <div class="pt-3 border-top border-secondary-subtle">
+    <!-- 3. Color-Coded 3-Segment Risk Track -->
+    <div class="assessment-scale-section">
         <div class="risk-scale-tiers">
-            <span class="risk-scale-tier {% if risk.score <= 25 %}active-low{% endif %}">
-                <i class="fa-solid fa-circle-check me-1"></i> LIKELY GENUINE (0–25)
+            <span class="risk-scale-tier zone-low {% if risk.score <= 25 %}is-active{% endif %}">
+                <i class="fa-solid fa-circle-check"></i> LIKELY GENUINE (0–25)
             </span>
-            <span class="risk-scale-tier {% if 26 <= risk.score <= 55 %}active-med{% endif %}">
-                <i class="fa-solid fa-circle-exclamation me-1"></i> REQUIRES VERIFICATION (26–55)
+            <span class="risk-scale-tier zone-med {% if 26 <= risk.score <= 55 %}is-active{% endif %}">
+                <i class="fa-solid fa-circle-exclamation"></i> REQUIRES VERIFICATION (26–55)
             </span>
-            <span class="risk-scale-tier {% if risk.score >= 56 %}active-high{% endif %}">
-                <i class="fa-solid fa-triangle-exclamation me-1"></i> SUSPICIOUS (56–100)
+            <span class="risk-scale-tier zone-high {% if risk.score >= 56 %}is-active{% endif %}">
+                <i class="fa-solid fa-triangle-exclamation"></i> SUSPICIOUS (56–100)
             </span>
         </div>
 
-        <div class="risk-indicator-bar-wrapper mb-2 position-relative">
+        <div class="risk-indicator-bar-wrapper">
             <div class="risk-indicator-track">
                 <div class="risk-segment segment-low" title="Likely Genuine (0–25)"></div>
                 <div class="risk-segment segment-med" title="Requires Verification (26–55)"></div>
                 <div class="risk-segment segment-high" title="Suspicious (56–100)"></div>
             </div>
-            <!-- Indicator Marker Pin -->
+            <!-- Dynamic Glowing Score Marker -->
             <div class="risk-indicator-marker" style="left: {{ risk.score }}%;" title="Current Score: {{ risk.score }}/100">
-                <div class="risk-indicator-pin" style="background-color: {{ risk.color_code }};"></div>
+                <div class="risk-indicator-pin {{ risk_tier_class }}"></div>
             </div>
         </div>
 
-        <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+        <div class="risk-scale-ticks">
             <span>0</span>
             <span>25</span>
             <span>55</span>
