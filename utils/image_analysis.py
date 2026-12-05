@@ -239,6 +239,8 @@ def detect_card_geometry(image_path):
         'is_card_aspect': False,
         'is_portrait_aspect': False,
         'has_rectangular_contour': False,
+        'has_structured_id_layout': False,
+        'valid_text_lines': 0,
         'aspect_ratio': 1.0,
         'is_plausible_card': False
     }
@@ -263,8 +265,9 @@ def detect_card_geometry(image_path):
             cv_img = cv2.imread(image_path)
             if cv_img is not None:
                 gray = cv2.cvtColor(cv_img, cv2.COLOR_BGR2GRAY)
+                gh, gw = gray.shape
                 blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-                total_area = float(gray.shape[0] * gray.shape[1])
+                total_area = float(gh * gw)
                 for c_low, c_high in [(50, 150), (25, 90)]:
                     edged = cv2.Canny(blurred, c_low, c_high)
                     contours, _ = cv2.findContours(edged, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -278,10 +281,52 @@ def detect_card_geometry(image_path):
                                 break
                     if res['has_rectangular_contour']:
                         break
+
+                # Edge-to-edge ID layout detection: structured horizontal text rows on smooth background gaps
+                if res['is_card_aspect'] or res['is_portrait_aspect']:
+                    thresh = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 21, 10)
+                    t_cnts, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+                    char_boxes = []
+                    for cnt in t_cnts:
+                        bx, by, bw, bh = cv2.boundingRect(cnt)
+                        if 3 <= bw <= 42 and 7 <= bh <= 50 and bw * bh < 1600:
+                            char_boxes.append((bx, by, bw, bh))
+                    char_boxes.sort(key=lambda b: (b[1] // 14, b[0]))
+                    lines, cur, last_y = [], [], -100
+                    for b in char_boxes:
+                        if abs(b[1] - last_y) < 12:
+                            cur.append(b)
+                        else:
+                            if len(cur) >= 5:
+                                lines.append(cur)
+                            cur = [b]
+                            last_y = b[1]
+                    if len(cur) >= 5:
+                        lines.append(cur)
+
+                    valid_text_lines = 0
+                    for ln in lines:
+                        bottoms = [b[1] + b[3] for b in ln]
+                        heights = [b[3] for b in ln]
+                        if np.std(bottoms) <= 4.5 and np.std(heights) <= 6.0:
+                            min_y = max(0, min(b[1] for b in ln) - 5)
+                            min_x = max(0, min(b[0] for b in ln))
+                            max_x = min(gw, max(b[0] + b[2] for b in ln))
+                            bg_top = gray[max(0, min_y - 6):min_y, min_x:max_x]
+                            if bg_top.size > 0 and float(np.std(bg_top)) < 14.0:
+                                valid_text_lines += 1
+                    res['valid_text_lines'] = valid_text_lines
+                    if valid_text_lines >= 3:
+                        res['has_structured_id_layout'] = True
         except Exception:
             pass
 
-    res['is_plausible_card'] = res['is_card_aspect'] or res['is_portrait_aspect'] or res['has_rectangular_contour']
+    res['is_plausible_card'] = (
+        res['is_card_aspect'] or
+        res['is_portrait_aspect'] or
+        res['has_rectangular_contour'] or
+        res['has_structured_id_layout']
+    )
     return res
 
 

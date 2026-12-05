@@ -167,9 +167,9 @@ def run_suite():
     html1 = res1.data.decode("utf-8", errors="ignore")
     score1 = _extract_score(html1)
     assert "No Identity Document Detected" not in html1, "Case 1 FAIL: AI fake ID was wrongly rejected as 'No Identity Document Detected'!"
-    assert "Fake Identity Detected" in html1, f"Case 1 FAIL: Expected 'Fake Identity Detected', got score={score1}"
+    assert "Fake Identity Document Detected" in html1, f"Case 1 FAIL: Expected 'Fake Identity Document Detected', got score={score1}"
     assert score1 >= 56, f"Case 1 FAIL: Expected score >= 56, got {score1}"
-    print(f"[PASS] Case 1: Synthetic AI-generated fake ID -> Fake Identity Detected ({score1}/100)")
+    print(f"[PASS] Case 1: Synthetic AI-generated fake ID -> Fake Identity Document Detected ({score1}/100)")
 
     # ------------------------------------------------------------------
     # CASE 2: Synthetic altered / tampered identity document (neutral filename!)
@@ -192,9 +192,9 @@ def run_suite():
     html2 = res2.data.decode("utf-8", errors="ignore")
     score2 = _extract_score(html2)
     assert "No Identity Document Detected" not in html2, "Case 2 FAIL: Altered ID wrongly rejected as No ID!"
-    assert "Fake Identity Detected" in html2, f"Case 2 FAIL: Expected 'Fake Identity Detected', got score={score2}"
+    assert "Fake Identity Document Detected" in html2, f"Case 2 FAIL: Expected 'Fake Identity Document Detected', got score={score2}"
     assert score2 >= 56, f"Case 2 FAIL: Expected score >= 56, got {score2}"
-    print(f"[PASS] Case 2: Synthetic altered identity document -> Fake Identity Detected ({score2}/100)")
+    print(f"[PASS] Case 2: Synthetic altered identity document -> Fake Identity Document Detected ({score2}/100)")
 
     # ------------------------------------------------------------------
     # CASE 3: Incomplete identity document (missing DOB / ID No)
@@ -214,7 +214,7 @@ def run_suite():
     html3 = res3.data.decode("utf-8", errors="ignore")
     score3 = _extract_score(html3)
     assert "No Identity Document Detected" not in html3, "Case 3 FAIL: Incomplete ID wrongly rejected as No ID!"
-    assert "Fake Identity Detected" not in html3, f"Case 3 FAIL: Incomplete ID falsely labeled Fake! (score={score3})"
+    assert "Fake Identity Document Detected" not in html3, f"Case 3 FAIL: Incomplete ID falsely labeled Fake! (score={score3})"
     assert "Identity Document Detected – Requires Verification" in html3, "Case 3 FAIL: Expected 'Identity Document Detected – Requires Verification'"
     assert 26 <= score3 <= 55, f"Case 3 FAIL: Expected score 26-55, got {score3}"
     print(f"[PASS] Case 3: Incomplete identity document -> Identity Document Detected – Requires Verification ({score3}/100)")
@@ -238,7 +238,7 @@ def run_suite():
     }, follow_redirects=True)
     html4 = res4.data.decode("utf-8", errors="ignore")
     assert "No Identity Document Detected" in html4, "Case 4 FAIL: Random landscape photo was NOT rejected!"
-    assert "Fake Identity Detected" not in html4
+    assert "Fake Identity Document Detected" not in html4
     print("[PASS] Case 4: Random photograph -> No Identity Document Detected")
 
     # ------------------------------------------------------------------
@@ -329,7 +329,7 @@ def run_suite():
     html8 = res8.data.decode("utf-8", errors="ignore")
     score8 = _extract_score(html8)
     assert "No Identity Document Detected" not in html8, "Case 8 FAIL: Recognizable low-quality ID rejected as No ID!"
-    assert "Fake Identity Detected" not in html8, f"Case 8 FAIL: Low-quality ID falsely labeled Fake! (score={score8})"
+    assert "Fake Identity Document Detected" not in html8, f"Case 8 FAIL: Low-quality ID falsely labeled Fake! (score={score8})"
     assert "Identity Document Detected – Requires Verification" in html8, f"Case 8 FAIL: Expected Requires Verification, got score={score8}"
     assert 26 <= score8 <= 55, f"Case 8 FAIL: Expected score 26-55, got {score8}"
     print(f"[PASS] Case 8: Recognizable low-quality ID -> Identity Document Detected – Requires Verification ({score8}/100)")
@@ -362,14 +362,87 @@ def run_suite():
         img_res = screen_image_tampering(tmp_serverless_ai)
         ai_res = detect_ai_synthetic_indicators(tmp_serverless_ai, sim_ocr)
         risk_res = calculate_risk_score(sim_ocr, val_res, img_res, ai_res, {"status": "NEW"}, q_res)
-        assert risk_res["status_label"] == "Fake Identity Detected" and risk_res["score"] >= 56, f"Serverless Stage 2 failed: {risk_res['status_label']} ({risk_res['score']})"
-        print(f"[PASS] Case 9 (Serverless No-OCR Simulation): AI fake ID -> Stage 1 DETECTED -> Stage 2 Fake Identity Detected ({risk_res['score']}/100)")
+        assert risk_res["status_label"] == "Fake Identity Document Detected" and risk_res["score"] >= 56, f"Serverless Stage 2 failed: {risk_res['status_label']} ({risk_res['score']})"
+        print(f"[PASS] Case 9 (Serverless No-OCR Simulation): AI fake ID -> Stage 1 DETECTED -> Stage 2 Fake Identity Document Detected ({risk_res['score']}/100)")
     finally:
         if os.path.exists(tmp_serverless_ai):
             os.remove(tmp_serverless_ai)
 
+    # ------------------------------------------------------------------
+    # CASE 10: Edge-to-Edge Driving Licence JPEG in Serverless (No-OCR) Mode
+    #          vs Random Landscape JPEG in Serverless (No-OCR) Mode
+    # ------------------------------------------------------------------
+    tmp_edge_dl = "tmp_edge_to_edge_dl.jpg"
+    tmp_edge_land = "tmp_serverless_landscape.jpg"
+    try:
+        edge_img = Image.new("RGB", (850, 540), color=(238, 244, 248))
+        edraw = ImageDraw.Draw(edge_img)
+        edraw.rectangle([0, 0, 850, 58], fill=(28, 64, 128))
+        edraw.text((28, 16), "INDIAN UNION DRIVING LICENCE", fill=(255, 255, 255), font=_get_font(22))
+        edraw.rectangle([28, 86, 185, 285], fill=(205, 214, 226), outline=(90, 105, 125), width=2)
+        edraw.ellipse([75, 115, 138, 178], fill=(170, 145, 130))
+        edraw.rectangle([58, 185, 155, 275], fill=(70, 90, 120))
+        dl_rows = [
+            "DL No : MH12 20210049182",
+            "Name  : ROHAN SHARMA",
+            "DOB   : 14/08/1995",
+            "Issue : 10/03/2021",
+            "Valid : 09/03/2041",
+            "Class : LMV / MCWG",
+        ]
+        for idx, line_txt in enumerate(dl_rows):
+            edraw.text((215, 92 + idx * 42), line_txt, fill=(18, 24, 34), font=_get_font(20))
+        # High-contrast spliced patch on the DL number to simulate tampering
+        edraw.rectangle([295, 86, 560, 124], fill=(255, 255, 255), outline=(220, 38, 38), width=1)
+        edraw.text((302, 92), "DL99 99990011223", fill=(0, 0, 0), font=_get_font(21))
+        exif = edge_img.getexif()
+        exif[0x0131] = "Stable Diffusion Forge"
+        edge_img.save(tmp_edge_dl, format="JPEG", quality=92, exif=exif)
+
+        sim_no_ocr = {
+            "raw_text": "",
+            "is_ocr_empty": True,
+            "ocr_engine_available": False,
+            "ocr_status": "NOT VERIFIED",
+            "ocr_penalty": 5,
+            "name": "Not confidently detected",
+            "document_number": "Not confidently detected",
+            "dob": "Not confidently detected",
+            "issue_date": "Not confidently detected",
+            "expiry_date": "Not confidently detected",
+            "gender": "Not confidently detected",
+        }
+        q_edge = check_image_quality(tmp_edge_dl)
+        gk_edge = validate_identity_document(sim_no_ocr, tmp_edge_dl, declared_type="Driving Licence", quality_res=q_edge)
+        assert gk_edge["status"] == "DETECTED" and gk_edge["is_valid"] is True, f"Case 10 FAIL: Edge-to-edge DL blocked at Stage 1: {gk_edge}"
+        val_edge = validate_document_data(sim_no_ocr, "Driving Licence")
+        img_edge = screen_image_tampering(tmp_edge_dl)
+        ai_edge = detect_ai_synthetic_indicators(tmp_edge_dl, sim_no_ocr)
+        risk_edge = calculate_risk_score(sim_no_ocr, val_edge, img_edge, ai_edge, {"status": "NEW"}, q_edge)
+        assert risk_edge["status_label"] == "Fake Identity Document Detected" and risk_edge["score"] >= 56, (
+            f"Case 10 FAIL: Expected Fake Identity Document Detected, got {risk_edge['status_label']} ({risk_edge['score']})"
+        )
+
+        # Confirm random landscape stays rejected in serverless no-OCR mode
+        arr_land = np.zeros((540, 850, 3), dtype=np.uint8)
+        for y in range(270):
+            arr_land[y, :, 0] = 90 + (y // 4)
+            arr_land[y, :, 1] = 160 + (y // 5)
+            arr_land[y, :, 2] = 240
+        rng_land = np.random.default_rng(19)
+        arr_land[270:, :, :] = rng_land.integers(35, 130, (270, 850, 3), dtype=np.uint8)
+        Image.fromarray(arr_land).save(tmp_edge_land, format="JPEG", quality=90)
+        q_land = check_image_quality(tmp_edge_land)
+        gk_land = validate_identity_document(sim_no_ocr, tmp_edge_land, declared_type="Driving Licence", quality_res=q_land)
+        assert gk_land["status"] == "NOT_AN_ID" and gk_land["is_valid"] is False, f"Case 10 FAIL: Landscape falsely passed Stage 1: {gk_land}"
+        print(f"[PASS] Case 10 (Edge-to-Edge DL Serverless): DL -> DETECTED -> Fake Identity Document Detected ({risk_edge['score']}/100); Landscape -> NOT_AN_ID")
+    finally:
+        for p in (tmp_edge_dl, tmp_edge_land):
+            if os.path.exists(p):
+                os.remove(p)
+
     print("\n" + "=" * 72)
-    print("ALL 9 FAKE-VS-NONID & SEPARATION TESTS PASSED WITH ZERO ERRORS!")
+    print("ALL 10 FAKE-VS-NONID & SEPARATION TESTS PASSED WITH ZERO ERRORS!")
     print("=" * 72)
 
 

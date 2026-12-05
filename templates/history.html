@@ -91,7 +91,7 @@
                         {% elif 'VERIFICATION' in record.result %}
                             <span class="badge-status badge-review">Requires Verification</span>
                         {% else %}
-                            <span class="badge-status badge-suspicious">Suspicious</span>
+                            <span class="badge-status badge-suspicious">Fake Identity Document Detected</span>
                         {% endif %}
                     </td>
                     <td class="text-secondary small">{{ record.created_at[:16] }}</td>

@@ -239,8 +239,8 @@ def run_screening_pipeline(filepath, document_type, filename, analyst_username='
         final_result_label = "Identity Document Detected – Requires Verification"
         db_result = "REQUIRES FURTHER VERIFICATION"
     else:
-        final_result_label = "Fake Identity Detected"
-        db_result = "SUSPICIOUS - FAKE IDENTITY DETECTED"
+        final_result_label = "Fake Identity Document Detected"
+        db_result = "SUSPICIOUS - FAKE IDENTITY DOCUMENT DETECTED"
 
     # 8. Persist Verification Record in SQLite Database
     verification_code = f"VER-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
@@ -714,7 +714,7 @@ def result(code):
     elif score <= 55:
         calc_status_label = "Identity Document Detected – Requires Verification"
     else:
-        calc_status_label = "Fake Identity Detected"
+        calc_status_label = "Fake Identity Document Detected"
 
     display_status_label = raw_meta.get('status_label') if (isinstance(raw_meta, dict) and raw_meta.get('status_label')) else calc_status_label
 
@@ -834,7 +834,7 @@ def report(code):
         color_code = "#D97706"
     else:
         risk_level = "HIGH RISK"
-        status_label = "Fake Identity Detected"
+        status_label = "Fake Identity Document Detected"
         badge_class = "badge-suspicious"
         color_code = "#DC2626"
 

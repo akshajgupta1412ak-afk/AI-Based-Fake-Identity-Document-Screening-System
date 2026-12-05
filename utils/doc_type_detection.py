@@ -302,6 +302,7 @@ def validate_identity_document(ocr_data, image_path, declared_type=None, quality
     is_portrait_aspect = False
     has_card_geometry = False
     has_rectangular_contour = False
+    has_structured_id_layout = False
     aspect = 1.0
 
     if detect_card_geometry and image_path and os.path.exists(image_path):
@@ -310,6 +311,7 @@ def validate_identity_document(ocr_data, image_path, declared_type=None, quality
         is_portrait_aspect = geom.get('is_portrait_aspect', False)
         has_card_geometry = geom.get('is_plausible_card', False)
         has_rectangular_contour = geom.get('has_rectangular_contour', False)
+        has_structured_id_layout = geom.get('has_structured_id_layout', False)
         aspect = geom.get('aspect_ratio', 1.0)
     elif image_path and os.path.exists(image_path):
         try:
@@ -441,10 +443,15 @@ def validate_identity_document(ocr_data, image_path, declared_type=None, quality
         detected_cat = declared_type or 'ID Card'
         evidence.append("Detected identity credential layout with document structure.")
 
-    elif not ocr_engine_available and is_ocr_empty and not is_quality_insufficient and has_rectangular_contour:
+    elif not ocr_engine_available and is_ocr_empty and not is_quality_insufficient and (has_rectangular_contour or has_structured_id_layout):
         is_identity_document = True
         detected_cat = declared_type or 'ID Card'
-        evidence.append('Detected rectangular identity card boundary in serverless environment; forwarding to visual & AI forensics.')
+        evidence.append('Detected identity card layout and structure in serverless environment; forwarding to visual & AI forensics.')
+
+    elif has_structured_id_layout and not is_quality_insufficient and not matched_non_id and total_chars < 15:
+        is_identity_document = True
+        detected_cat = declared_type or 'ID Card'
+        evidence.append('Detected structured identity card visual layout with clean text-row formatting.')
 
     if is_identity_document:
         res = {

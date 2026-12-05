@@ -340,9 +340,9 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         color_code = "#F59E0B"
     else:
         risk_level = "HIGH RISK"
-        status_label = "Fake Identity Detected"
-        result_code = "SUSPICIOUS - FAKE IDENTITY DETECTED"
-        summary_verdict = "Fake Identity Detected — multiple suspicious, synthetic, or altered indicators detected."
+        status_label = "Fake Identity Document Detected"
+        result_code = "SUSPICIOUS - FAKE IDENTITY DOCUMENT DETECTED"
+        summary_verdict = "Fake Identity Document Detected — multiple suspicious, synthetic, or altered indicators detected."
         why_this_result = "Multiple suspicious indicators were detected across visual alteration screening, synthetic generative features, or document structure checks."
         suggested_action = "Manual forensic review recommended. Verify physical document security features, microtext, and issuer credentials."
         badge_class = "badge-suspicious"
