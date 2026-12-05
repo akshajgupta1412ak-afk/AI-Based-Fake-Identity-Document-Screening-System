@@ -228,19 +228,90 @@ def check_image_quality(image_path):
     return quality
 
 
+def _count_normalized_word_rows(cv_img):
+    """
+    Scale-invariant OpenCV text-row & portrait-box detector (normalized to 800px width).
+    Separates structured ID card layouts (real or synthetic DLs, Aadhaar, PAN, Passports)
+    from natural scenery, icons, and sparse screenshots when OCR is unavailable.
+    """
+    h, w = cv_img.shape[:2]
+    if w <= 0 or h <= 0:
+        return 0, 0, False
+
+    scale = 800.0 / float(w)
+    nh = max(1, int(round(h * scale)))
+    norm = cv2.resize(cv_img, (800, nh), interpolation=cv2.INTER_CUBIC)
+    gray = cv2.cvtColor(norm, cv2.COLOR_BGR2GRAY)
+
+    # 1. Word-level horizontal grouping after light 2x2 morphological opening (drops speckle noise)
+    thresh = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 25, 11)
+    opened = cv2.morphologyEx(thresh, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    dilated = cv2.dilate(opened, cv2.getStructuringElement(cv2.MORPH_RECT, (9, 1)), iterations=1)
+    cnts, _ = cv2.findContours(dilated, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+
+    word_boxes = []
+    for c in cnts:
+        bx, by, bw, bh = cv2.boundingRect(c)
+        if 18 <= bw <= 450 and 7 <= bh <= 42 and (bw / float(bh)) >= 1.2:
+            roi = gray[by:by + bh, bx:bx + bw]
+            if roi.size > 0 and float(np.std(roi)) >= 22.0:
+                word_boxes.append((bx, by, bw, bh))
+
+    word_boxes.sort(key=lambda b: b[1] + b[3] / 2.0)
+    text_rows = []
+    for b in word_boxes:
+        cy = b[1] + b[3] / 2.0
+        placed = False
+        for r in text_rows:
+            rcy = float(np.mean([x[1] + x[3] / 2.0 for x in r]))
+            rbh = float(np.mean([x[3] for x in r]))
+            if abs(cy - rcy) <= 10.0 and abs(b[3] - rbh) <= 12.0:
+                r.append(b)
+                placed = True
+                break
+        if not placed:
+            text_rows.append([b])
+
+    clean_word_rows = sum(1 for r in text_rows if len(r) >= 2 or sum(x[2] for x in r) >= 65)
+
+    # 2. Check for embedded rectangular photo / portrait box inside card frame
+    has_portrait_box = False
+    blurred = cv2.GaussianBlur(gray, (5, 5), 0)
+    edged = cv2.Canny(blurred, 40, 130)
+    ecnts, _ = cv2.findContours(edged, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    total_norm = float(800 * nh)
+    for ec in ecnts:
+        area = cv2.contourArea(ec)
+        if 0.02 * total_norm <= area <= 0.25 * total_norm:
+            _, _, ew, eh = cv2.boundingRect(ec)
+            ra = ew / float(eh) if eh > 0 else 0.0
+            peri = cv2.arcLength(ec, True)
+            approx = cv2.approxPolyDP(ec, 0.04 * peri, True)
+            if 4 <= len(approx) <= 6 and ew * eh > 0 and (area / float(ew * eh)) > 0.72 and 0.60 <= ra <= 1.05:
+                has_portrait_box = True
+                break
+
+    return clean_word_rows, len(word_boxes), has_portrait_box
+
+
 def detect_card_geometry(image_path):
     """
-    Analyzes physical image geometry to determine if it plausibly resembles a document card or sheet:
-    - Landscape card aspect ratio (~1.2 - 1.85, ISO 7810 ID-1 standard ~1.58)
-    - Portrait card/passport spread aspect ratio (~0.55 - 0.85)
-    - Rectangular document boundary contours
+    Analyzes physical image geometry and layout structure to determine if it plausibly
+    resembles an identity document card or sheet (both bordered and edge-to-edge scans):
+    - Landscape card aspect ratio (~1.15 - 1.95, ISO 7810 ID-1 standard ~1.58)
+    - Portrait card/passport spread aspect ratio (~0.50 - 0.88)
+    - Rectangular document boundary or photo contours
+    - Scale-invariant horizontal text-row density & alignment
     """
     res = {
         'is_card_aspect': False,
         'is_portrait_aspect': False,
         'has_rectangular_contour': False,
         'has_structured_id_layout': False,
+        'has_portrait_box': False,
         'valid_text_lines': 0,
+        'clean_word_rows': 0,
+        'word_count': 0,
         'aspect_ratio': 1.0,
         'is_plausible_card': False
     }
@@ -282,8 +353,23 @@ def detect_card_geometry(image_path):
                     if res['has_rectangular_contour']:
                         break
 
-                # Edge-to-edge ID layout detection: structured horizontal text rows on smooth background gaps
+                # Edge-to-edge & real photo ID layout detection on card or portrait aspect
                 if res['is_card_aspect'] or res['is_portrait_aspect']:
+                    clean_word_rows, word_count, has_portrait_box = _count_normalized_word_rows(cv_img)
+                    # Also check 90-deg rotated orientation for portrait-framed horizontal ID scans
+                    if res['is_portrait_aspect'] and clean_word_rows < 5:
+                        rot_rows, rot_words, rot_port = _count_normalized_word_rows(
+                            cv2.rotate(cv_img, cv2.ROTATE_90_CLOCKWISE)
+                        )
+                        if rot_rows > clean_word_rows:
+                            clean_word_rows, word_count = rot_rows, rot_words
+                        has_portrait_box = has_portrait_box or rot_port
+
+                    res['clean_word_rows'] = clean_word_rows
+                    res['word_count'] = word_count
+                    res['has_portrait_box'] = has_portrait_box
+
+                    # Native-scale thin character line check (catches clean synthetic/vector ID cards)
                     thresh = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 21, 10)
                     t_cnts, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
                     char_boxes = []
@@ -313,10 +399,15 @@ def detect_card_geometry(image_path):
                             min_x = max(0, min(b[0] for b in ln))
                             max_x = min(gw, max(b[0] + b[2] for b in ln))
                             bg_top = gray[max(0, min_y - 6):min_y, min_x:max_x]
-                            if bg_top.size > 0 and float(np.std(bg_top)) < 14.0:
+                            if bg_top.size > 0 and float(np.std(bg_top)) < 16.0:
                                 valid_text_lines += 1
                     res['valid_text_lines'] = valid_text_lines
-                    if valid_text_lines >= 3:
+
+                    if (
+                        (clean_word_rows >= 5 and word_count >= 10) or
+                        (valid_text_lines >= 5) or
+                        (res['is_card_aspect'] and has_portrait_box and clean_word_rows >= 3 and word_count >= 6)
+                    ):
                         res['has_structured_id_layout'] = True
         except Exception:
             pass

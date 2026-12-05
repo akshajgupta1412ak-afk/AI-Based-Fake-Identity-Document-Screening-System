@@ -72,6 +72,13 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         ocr_details = "High optical text legibility. Primary identification fields parsed successfully."
         positive_indicators.append("OCR Extraction: Text legibility verified; required identification fields readable.")
         verification_completeness += 15
+    elif raw_ocr_status == 'NOT VERIFIED':
+        ocr_status = 'Not Verified'
+        ocr_details = f"Serverless visual fallback: {ocr_details_raw}"
+        attention_indicators.append(f"OCR Extraction: {ocr_details_raw}")
+        missing_or_uncertain.append("OCR extraction skipped (Tesseract/WinOCR unavailable in serverless runtime).")
+        reasons.append(f"OCR Unavailable: {ocr_details_raw}")
+        verification_completeness += 8
     elif raw_ocr_status == 'WARNING':
         ocr_status = 'Not Verified'
         ocr_details = f"Partial optical character recognition: {ocr_details_raw}"

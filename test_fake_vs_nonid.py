@@ -441,8 +441,68 @@ def run_suite():
             if os.path.exists(p):
                 os.remove(p)
 
+    # ------------------------------------------------------------------
+    # CASE 11: Compact Textured 516x327 RGBA Driving Licence in Serverless Mode
+    # ------------------------------------------------------------------
+    tmp_small_dl = "tmp_small_textured_dl.png"
+    try:
+        arr_bg = np.zeros((327, 516, 4), dtype=np.uint8)
+        for y in range(327):
+            arr_bg[y, :, 0] = 225 + (y % 18) // 2
+            arr_bg[y, :, 1] = 232 + ((y * 2) % 14) // 2
+            arr_bg[y, :, 2] = 240
+            arr_bg[y, :, 3] = 255
+        small_dl = Image.fromarray(arr_bg, mode="RGBA")
+        sdraw = ImageDraw.Draw(small_dl)
+        sdraw.rectangle([0, 0, 516, 38], fill=(32, 68, 128, 255))
+        sdraw.text((16, 10), "INDIAN UNION DRIVING LICENCE", fill=(255, 255, 255, 255), font=_get_font(15))
+        sdraw.rectangle([16, 58, 118, 190], fill=(195, 206, 222, 255), outline=(85, 100, 120, 255), width=2)
+        small_rows = [
+            "DL No : MH14 20200012345",
+            "Name  : VIKRAM PATEL",
+            "DOB   : 19/05/1994",
+            "Issue : 04/02/2020",
+            "Valid : 03/02/2040",
+            "Class : LMV / MCWG",
+            "Auth  : RTO PUNE MH14",
+        ]
+        for idx, line_txt in enumerate(small_rows):
+            sdraw.text((134, 54 + idx * 32), line_txt, fill=(18, 24, 34, 255), font=_get_font(13))
+        pnginfo = PngImagePlugin.PngInfo()
+        pnginfo.add_text("Software", "ComfyUI AI Generator")
+        small_dl.save(tmp_small_dl, format="PNG", pnginfo=pnginfo)
+
+        sim_serverless = {
+            "raw_text": "",
+            "is_ocr_empty": True,
+            "ocr_engine_available": False,
+            "ocr_status": "NOT VERIFIED",
+            "ocr_penalty": 5,
+            "ocr_details": "OCR engine unavailable in serverless environment. Document visual structure analyzed via OpenCV.",
+            "name": "Not confidently detected",
+            "document_number": "Not confidently detected",
+            "dob": "Not confidently detected",
+            "issue_date": "Not confidently detected",
+            "expiry_date": "Not confidently detected",
+            "gender": "Not confidently detected",
+        }
+        q_small = check_image_quality(tmp_small_dl)
+        gk_small = validate_identity_document(sim_serverless, tmp_small_dl, declared_type="Driving Licence", quality_res=q_small)
+        assert gk_small["status"] == "DETECTED" and gk_small["is_valid"] is True, f"Case 11 FAIL: Compact DL blocked at Stage 1: {gk_small}"
+        val_small = validate_document_data(sim_serverless, "Driving Licence")
+        img_small = screen_image_tampering(tmp_small_dl)
+        ai_small = detect_ai_synthetic_indicators(tmp_small_dl, sim_serverless)
+        risk_small = calculate_risk_score(sim_serverless, val_small, img_small, ai_small, {"status": "NEW"}, q_small)
+        assert risk_small["status_label"] == "Fake Identity Document Detected" and risk_small["score"] >= 56, (
+            f"Case 11 FAIL: Expected Fake Identity Document Detected, got {risk_small['status_label']} ({risk_small['score']})"
+        )
+        print(f"[PASS] Case 11 (Compact 516x327 Textured DL Serverless): Stage 1 DETECTED -> Fake Identity Document Detected ({risk_small['score']}/100)")
+    finally:
+        if os.path.exists(tmp_small_dl):
+            os.remove(tmp_small_dl)
+
     print("\n" + "=" * 72)
-    print("ALL 10 FAKE-VS-NONID & SEPARATION TESTS PASSED WITH ZERO ERRORS!")
+    print("ALL 11 FAKE-VS-NONID & SEPARATION TESTS PASSED WITH ZERO ERRORS!")
     print("=" * 72)
 
 

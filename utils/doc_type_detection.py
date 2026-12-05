@@ -446,7 +446,7 @@ def validate_identity_document(ocr_data, image_path, declared_type=None, quality
     elif not ocr_engine_available and is_ocr_empty and not is_quality_insufficient and (has_rectangular_contour or has_structured_id_layout):
         is_identity_document = True
         detected_cat = declared_type or 'ID Card'
-        evidence.append('Detected identity card layout and structure in serverless environment; forwarding to visual & AI forensics.')
+        evidence.append('OCR binary unavailable in serverless runtime; OpenCV visual layout heuristics confirmed card aspect ratio and structured document layout.')
 
     elif has_structured_id_layout and not is_quality_insufficient and not matched_non_id and total_chars < 15:
         is_identity_document = True
