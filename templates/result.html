@@ -58,7 +58,7 @@
                     {% if gatekeeper.status in ['UNREADABLE', 'UNABLE_TO_IDENTIFY', 'UNABLE_TO_VERIFY_TYPE'] %}
                         <i class="fa-solid fa-triangle-exclamation me-1"></i> Unable to Verify Document Type — Optical legibility or quality insufficient
                     {% else %}
-                        <i class="fa-solid fa-ban me-1"></i> Outcome A: No Identity Document Detected — Unsupported or non-identity file
+                        <i class="fa-solid fa-ban me-1"></i> No Identity Document Detected — Unsupported or non-identity file
                     {% endif %}
                 </div>
             </div>
@@ -255,32 +255,32 @@
             {% if risk.score <= 25 %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge-status badge-genuine fs-5 px-3 py-2">
-                        <i class="fa-solid fa-circle-check"></i> {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}Likely Genuine – Simulated Test Result{% else %}LIKELY GENUINE{% endif %}
+                        <i class="fa-solid fa-circle-check"></i> {% if risk.is_simulated_demo or 'Simulated' in risk.status_label %}Identity Document Detected – Likely Genuine (Simulated){% else %}Identity Document Detected – Likely Genuine{% endif %}
                     </span>
-                    <span class="small text-muted">(Low Risk: 0–25)</span>
+                    <span class="small text-muted">(Low Risk: 0–25 · Likely Genuine)</span>
                 </div>
                 <div class="result-status-text text-success fw-semibold">
-                    <i class="fa-solid fa-circle-check me-1"></i> Identity Document Detected — Low Risk
+                    <i class="fa-solid fa-circle-check me-1"></i> Identity Document Detected — Likely Genuine
                 </div>
             {% elif risk.score <= 55 %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge-status badge-review fs-5 px-3 py-2">
-                        <i class="fa-solid fa-circle-exclamation"></i> REQUIRES FURTHER VERIFICATION
+                        <i class="fa-solid fa-circle-exclamation"></i> Identity Document Detected – Requires Verification
                     </span>
-                    <span class="small text-muted">(Medium Risk: 26–55)</span>
+                    <span class="small text-muted">(Medium Risk: 26–55 · Requires Further Verification)</span>
                 </div>
                 <div class="result-status-text text-warning fw-semibold">
-                    <i class="fa-solid fa-id-card-clip me-1"></i> Outcome B: Identity Document Detected — Requires Verification
+                    <i class="fa-solid fa-id-card-clip me-1"></i> Identity Document Detected — Requires Verification
                 </div>
             {% else %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="badge-status badge-suspicious fs-5 px-3 py-2">
-                        <i class="fa-solid fa-triangle-exclamation"></i> SUSPICIOUS
+                        <i class="fa-solid fa-triangle-exclamation"></i> Fake Identity Detected
                     </span>
-                    <span class="small text-muted">(High Risk: 56–100)</span>
+                    <span class="small text-muted">(High Risk: 56–100 · Suspicious)</span>
                 </div>
                 <div class="result-status-text text-danger fw-semibold">
-                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Outcome C: Identity Document Detected — Suspicious
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Fake Identity Detected — Suspicious (Indicators Found)
                 </div>
             {% endif %}
 

@@ -63,17 +63,27 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
     # -------------------------------------------------------------
     try:
         with Image.open(image_path) as pil_img:
-            # Check info dictionary (PNG tEXt/iTXt, JPEG comments)
+            # Check info dictionary (PNG tEXt/iTXt, JPEG comments, XMP)
             info_str = " ".join([f"{k}:{v}" for k, v in pil_img.info.items() if isinstance(v, (str, bytes))]).lower()
             ai_keywords = [
                 'stable diffusion', 'midjourney', 'dall-e', 'dalle', 'novelai',
-                'comfyui', 'automatic1111', 'civitai', 'synthetic_demo', 'ai_generated'
+                'comfyui', 'automatic1111', 'civitai', 'synthetic_demo', 'ai_generated',
+                'ai-generated', 'made with ai', 'c2pa', 'firefly', 'imagen', 'chatgpt', 'synthid'
             ]
             for kw in ai_keywords:
                 if kw in info_str:
                     indicators.append(f"Metadata Tag: Generation signature identified in file metadata ('{kw}').")
                     metrics['metadata_ai_flag'] = True
                     break
+
+            # Also inspect JPEG APP markers (XMP/Adobe tags) if present
+            if not metrics['metadata_ai_flag'] and hasattr(pil_img, 'app') and isinstance(pil_img.app, dict):
+                app_str = " ".join([str(v) for v in pil_img.app.values()]).lower()
+                for kw in ai_keywords:
+                    if kw in app_str:
+                        indicators.append(f"XMP/APP Metadata Tag: Generation signature identified ('{kw}').")
+                        metrics['metadata_ai_flag'] = True
+                        break
 
             # Check EXIF software tag if available
             exif_data = pil_img.getexif()
@@ -98,21 +108,22 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
         gray = cv2.cvtColor(cv_img, cv2.COLOR_BGR2GRAY)
         h, w = gray.shape
 
-        # Select sample flat patches (typically corners away from borders)
+        # Select flattest interior patches (avoiding drawn card borders/text edges)
         if h > 120 and w > 120:
-            patch1 = gray[25:65, 25:65]
-            patch2 = gray[h-65:h-25, w-65:w-25]
-            patches = [p for p in [patch1, patch2] if p.size > 0]
-            
-            noise_scores = []
-            for patch in patches:
-                # Apply high-pass / Laplacian filter
-                lap = cv2.Laplacian(patch, cv2.CV_64F)
-                lap_std = float(np.std(lap))
-                noise_scores.append(lap_std)
+            patch_scores = []
+            for gy in [int(h * 0.15), int(h * 0.35), int(h * 0.55), int(h * 0.75)]:
+                for gx in [int(w * 0.15), int(w * 0.40), int(w * 0.65), int(w * 0.80)]:
+                    patch = gray[gy:gy + 32, gx:gx + 32]
+                    if patch.shape == (32, 32):
+                        lap = cv2.Laplacian(patch, cv2.CV_64F)
+                        edges = cv2.Canny(patch, 50, 150)
+                        edge_density = float(np.count_nonzero(edges)) / float(edges.size)
+                        patch_scores.append((edge_density, float(np.std(lap))))
 
-            if noise_scores:
-                avg_noise = float(np.mean(noise_scores))
+            if patch_scores:
+                patch_scores.sort(key=lambda x: x[0])
+                flattest_laps = [s[1] for s in patch_scores[:4]]
+                avg_noise = float(np.median(flattest_laps))
                 metrics['diffusion_noise_score'] = round(avg_noise, 2)
 
         # -------------------------------------------------------------
@@ -121,13 +132,13 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
         # AI images show character baseline wobble and floating glyphs.
         # -------------------------------------------------------------
         try:
-            _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-            contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            thresh = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY_INV, 21, 10)
+            contours, _ = cv2.findContours(thresh, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
 
             char_boxes = []
             for cnt in contours:
                 bx, by, bw, bh = cv2.boundingRect(cnt)
-                if 6 <= bw <= 45 and 10 <= bh <= 55 and bw * bh < 1800:
+                if 4 <= bw <= 45 and 8 <= bh <= 55 and bw * bh < 1800:
                     char_boxes.append((bx, by, bw, bh))
 
             if len(char_boxes) >= 15:
@@ -156,7 +167,7 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
                 if line_drifts:
                     avg_drift = float(np.mean(line_drifts))
                     metrics['baseline_drift_std'] = round(avg_drift, 2)
-                    if avg_drift > 3.8:
+                    if avg_drift > 3.2:
                         indicators.append(
                             f"Typography Inconsistency: Text baseline alignment drift detected (std {metrics['baseline_drift_std']}px), indicating AI-rendered text."
                         )
@@ -199,9 +210,12 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
             words = raw_text.split()
             hallucinatory_tokens = 0
             for w in words:
-                if re.search(r'(.)\1{3,}', w):
+                clean_w = w.strip('.,:;!?()[]{}"\'')
+                if not clean_w or set(clean_w) <= set('-_=/\\<>*X0'):
+                    continue
+                if re.search(r'([a-zA-Z])\1{3,}', clean_w):
                     hallucinatory_tokens += 1
-                elif re.search(r'[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]{6,}', w):
+                elif re.search(r'[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]{6,}', clean_w) and not any(ch.isdigit() for ch in clean_w):
                     hallucinatory_tokens += 1
 
             metrics['hallucinatory_token_count'] = hallucinatory_tokens
@@ -209,6 +223,24 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
                 indicators.append(
                     f"Text Synthesis Artifacts: {hallucinatory_tokens} pseudo-word tokens / repetitive character motifs detected."
                 )
+
+            # Check for explicit fake, novelty, or AI-synthesis markers in OCR text
+            # (Exclude benign academic test disclaimers like "DEMO SYNTHETIC IDENTITY CARD" or "SAMPLE - NOT VALID")
+            synthetic_keywords = [
+                'fake', 'fictitious', 'novelty id', 'specimen', 'hallucinated',
+                'ai-generated', 'ai generated', 'ai-synthesis', 'generated by ai',
+                'model generated sample'
+            ]
+            lower_raw = raw_text.lower()
+            found_synth_kws = [
+                kw for kw in synthetic_keywords
+                if (kw in lower_raw and re.search(r'\b' + re.escape(kw) + r'\b', lower_raw))
+                or (kw in ['ai-generated', 'ai-synthesis'] and kw in lower_raw)
+            ]
+            if found_synth_kws:
+                synth_desc = f"Synthetic Document Marker: Document contains explicit fake/AI-synthesis descriptor ({', '.join(found_synth_kws)})."
+                indicators.append(synth_desc)
+                metrics['synthetic_text_marker'] = True
     # -------------------------------------------------------------
     # CLASSIFY OVERALL AI / SYNTHETIC STATUS
     # Strict rule: Normal image compression, resizing, sensor noise,
@@ -221,28 +253,32 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
     if metrics['metadata_ai_flag']:
         strong_indicators.extend([ind for ind in indicators if "Metadata" in ind or "EXIF" in ind])
 
-    # 2. Hallucinatory / pseudo-word tokens (strong)
+    # 2. Synthetic text markers in document (strong)
+    if metrics.get('synthetic_text_marker'):
+        strong_indicators.extend([ind for ind in indicators if "Synthetic Document Marker" in ind])
+
+    # 3. Hallucinatory / pseudo-word tokens (strong)
     if metrics['hallucinatory_token_count'] >= 2:
         strong_indicators.append(
             f"Text Synthesis Artifacts: {metrics['hallucinatory_token_count']} pseudo-word tokens / repetitive character motifs detected."
         )
 
-    # 3. Typography baseline drift (strong)
-    if metrics.get('baseline_drift_std', 0.0) > 3.8:
+    # 4. Typography baseline drift (strong)
+    if metrics.get('baseline_drift_std', 0.0) > 3.2:
         strong_indicators.append(
             f"Typography Inconsistency: Text baseline alignment drift detected (std {metrics['baseline_drift_std']}px), indicating AI-rendered text."
         )
 
-    # 4. Contextual signals (noise & portrait framing)
+    # 5. Flat-region diffusion noise & portrait integration
     noise_score = metrics.get('diffusion_noise_score', 0.0)
-    if noise_score >= 45.0:
+    if noise_score >= 22.0:
         strong_indicators.append(
-            f"Frequency Analysis: Extreme high-frequency residual noise in flat card regions ({noise_score})."
+            f"Frequency Analysis: High-frequency diffusion residual noise in flat card regions ({noise_score})."
         )
-    elif 12.0 <= noise_score < 45.0:
+    elif 12.0 <= noise_score < 22.0:
         if strong_indicators:
             contextual_notes.append(
-                f"Frequency Analysis: High-frequency residual noise ({noise_score}) corroborates generative synthesis."
+                f"Frequency Analysis: Residual noise index ({noise_score}) corroborates generative synthesis."
             )
         else:
             contextual_notes.append(
@@ -259,15 +295,21 @@ def detect_ai_synthetic_indicators(image_path, ocr_data=None):
                 "Visual Integration: Borderless portrait layout conforms to standard physical ID design."
             )
 
+    # Single strong visual/textual indicator corroborated by portrait anomaly or pseudo-word token
+    has_corroboration = bool(
+        metrics.get('photo_integration_anomaly') or
+        metrics.get('hallucinatory_token_count', 0) >= 1
+    )
+
     all_reported = strong_indicators + (contextual_notes if strong_indicators else [])
 
-    if len(strong_indicators) >= 2 or metrics['metadata_ai_flag']:
+    if len(strong_indicators) >= 2 or metrics['metadata_ai_flag'] or metrics.get('synthetic_text_marker') or (len(strong_indicators) == 1 and has_corroboration):
         status = 'FLAGGED'
-        risk_penalty = 30
-        details = f"Multiple verified synthetic/AI generation indicators identified ({len(all_reported)} flags): " + "; ".join(all_reported)
+        risk_penalty = 58
+        details = f"Verified synthetic/AI generation indicators identified ({len(all_reported)} flags): " + "; ".join(all_reported)
     elif len(strong_indicators) == 1:
         status = 'WARNING'
-        risk_penalty = 10
+        risk_penalty = 20
         details = f"Synthetic anomaly observed: {strong_indicators[0]}"
     else:
         status = 'PASSED'

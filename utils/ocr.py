@@ -13,6 +13,7 @@ Enhanced with Preprocessing & Confidence Assessment:
 
 import os
 import re
+import shutil
 import numpy as np
 from PIL import Image
 
@@ -30,7 +31,7 @@ try:
 except ImportError:
     HAS_WINOCR = False
 
-# Try importing pytesseract
+# Try importing pytesseract and verify executable exists
 try:
     import pytesseract
     TESSERACT_PATHS = [
@@ -38,11 +39,17 @@ try:
         r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
         os.path.expandvars(r"%LOCALAPPDATA%\Programs\Tesseract-OCR\tesseract.exe")
     ]
-    for p in TESSERACT_PATHS:
-        if os.path.exists(p):
-            pytesseract.pytesseract.tesseract_cmd = p
-            break
-    HAS_PYTESSERACT = True
+    tesseract_bin = shutil.which("tesseract")
+    if not tesseract_bin:
+        for p in TESSERACT_PATHS:
+            if os.path.exists(p):
+                tesseract_bin = p
+                break
+    if tesseract_bin:
+        pytesseract.pytesseract.tesseract_cmd = tesseract_bin
+        HAS_PYTESSERACT = True
+    else:
+        HAS_PYTESSERACT = False
 except Exception:
     HAS_PYTESSERACT = False
 
@@ -303,8 +310,8 @@ def extract_document_fields(image_path, pre_extracted_text=None):
         r'\b([A-Z]{5}\d{4}[A-Z])\b',
         # 3. Indian Voter ID format (e.g. WBD1234567 or ABC1234567)
         r'\b([A-Z]{3}\d{7})\b',
-        # 4. Standard labeled document identifiers
-        r'\b(?:Document\s*ID|ID\s*No|ID\s*#|Doc\s*No|Passport\s*No|Licence\s*No|License\s*No|Cert\s*No|Roll\s*No|Aadhaar\s*(?:No|Card|Number)?|Aadhar\s*(?:No|Card|Number)?)[:\s#.]+([0-9]{4}\s[0-9]{4}\s[0-9]{4}|[A-Z0-9-]{4,20})\b',
+        # 4. Standard labeled document identifiers (with or without colon)
+        r'\b(?:Document\s*ID|ID\s*No|ID\s*Number|ID\s*#|Doc\s*No|Card\s*No|Passport\s*No|Licence\s*No|License\s*No|Cert\s*No|Roll\s*No|Aadhaar\s*(?:No|Card|Number)?|Aadhar\s*(?:No|Card|Number)?)[:\s#.-]+([0-9]{4}\s[0-9]{4}\s[0-9]{4}|[A-Z0-9-]{4,20})\b',
         r'\b([A-Z]{3}\d{5})\b',        # e.g. ABC12345
         r'\b([A-Z]{2}\d{6,8})\b',       # e.g. DL998877
         r'\b([A-Z]\d{7,8})\b',          # e.g. XYZ67890
@@ -314,14 +321,14 @@ def extract_document_fields(image_path, pre_extracted_text=None):
         r'\b(?=[A-Z0-9]{8,12}\b)(?=[A-Z0-9]*\d)[A-Z0-9]+\b'
     ])
 
-    dob_val = _extract_date(raw_text, r'(?:DOB|Date of Birth|Birth Date|Birth|YOB|Year of Birth|जन्म\s*तिथि)')
+    dob_val = _extract_date(raw_text, r'(?:DOB|D\.O\.B\.?|Date of Birth|Birth Date|Birth|YOB|Year of Birth|जन्म\s*तिथि)')
     if dob_val == "Not confidently detected":
         m_yr = re.search(r'(?:DOB|Birth|YOB|जन्म)[^0-9\n]{0,15}(19\d{2}|20\d{2})\b', raw_text, re.IGNORECASE)
         if m_yr:
             dob_val = m_yr.group(1)
 
-    issue_date_val = _extract_date(raw_text, r'(?:Issue Date|Issued|Issue|Isue\s*Cate|Isue\s*Date)')
-    expiry_date_val = _extract_date(raw_text, r'(?:Expiry Date|Expires|Expiry|Exp Date)')
+    issue_date_val = _extract_date(raw_text, r'(?:Issue Date|Date of Issue|Issued On|Issued|Issue|Isue\s*Cate|Isue\s*Date)')
+    expiry_date_val = _extract_date(raw_text, r'(?:Expiry Date|Date of Expiry|Expires On|Expires|Expiry|Exp Date|Valid Till|Valid Thru|Valid Until)')
     gender_val = _extract_gender(raw_text)
 
     # Fallback for Indian IDs (Aadhaar / PAN) where holder name appears before DOB or Gender
@@ -384,6 +391,7 @@ def extract_document_fields(image_path, pre_extracted_text=None):
         'gender': gender_val,
         'raw_text': raw_text,
         'is_ocr_empty': is_ocr_empty,
+        'ocr_engine_available': bool(HAS_WINOCR or HAS_PYTESSERACT),
         'rotation_applied': rotation_applied,
         'engine_status': engine_used,
         'ocr_status': ocr_status,
@@ -417,31 +425,35 @@ def _extract_name(text):
         return "Not confidently detected"
 
     patterns = [
-        r'\b(?:Full\s*Name|Holder\s*Name|Student\s*Name|Name|Holder)[:\s]+([A-Za-z\s]{3,35})',
+        r'\b(?:Full\s*Name|Holder\s*Name|Student\s*Name|Given\s*Names?|Name|Holder)[:\s\n]+([A-Za-z][A-Za-z\s\'.-]{2,35})',
         r'(?:John\s+Doe|Sarah\s+Connor|Alex\s+Smith|Jane\s+Doe|Robert\s+Johnson|Michael\s+Brown|David\s+Warner)'
     ]
     for p in patterns:
         m = re.search(p, text, re.IGNORECASE)
         if m:
             val = m.group(1 if m.groups() else 0).strip()
+            # Stop at newline if multiline captured
+            val = val.splitlines()[0].strip()
             # Strip trailing labels like 'Document', 'ID', 'Date', etc.
-            val = re.split(r'\b(?:Document|ID|Date|DOB|Issue|Expiry|Birth|Authority|State|Card)\b', val, flags=re.IGNORECASE)[0].strip()
+            val = re.split(r'\b(?:Document|ID|Date|DOB|Issue|Expiry|Birth|Authority|State|Card|Sex|Gender|Nationality)\b', val, flags=re.IGNORECASE)[0].strip()
             val = re.sub(r'[,.;:\'\"]+$', '', val)
-            if len(val) >= 3 and val.lower() not in ['photo', 'card', 'date']:
+            if len(val) >= 3 and val.lower() not in ['photo', 'card', 'date', 'of birth', 'not detected']:
                 return val
 
     return "Not confidently detected"
 
 
 def _extract_date(text, prefix):
-    """Extracts and normalizes dates (YYYY-MM-DD, YYYYMMDD, DD/MM/YYYY) following prefix."""
+    """Extracts and normalizes dates (YYYY-MM-DD, YYYYMMDD, DD/MM/YYYY, DD MMM YYYY) following prefix."""
     if not text:
         return "Not confidently detected"
 
-    pattern = prefix + r'[:\s.]+([0-9]{4}[-/.]?[0-9]{2}[-/.]?[0-9]{2}|[0-9]{2}[-/.]?[0-9]{2}[-/.]?[0-9]{4})'
+    pattern = prefix + r'[:\s.-]+([0-9]{4}[-/.]?[0-9]{2}[-/.]?[0-9]{2}|[0-9]{2}[-/.]?[0-9]{2}[-/.]?[0-9]{4}|[0-9]{1,2}\s+[A-Za-z]{3,9}\s+[0-9]{4})'
     m = re.search(pattern, text, re.IGNORECASE)
     if m:
         raw = m.group(1).strip()
+        if re.search(r'[A-Za-z]', raw):
+            return raw
         cleaned = re.sub(r'[-/.]', '', raw)
         # Check YYYYMMDD (8 digits)
         if len(cleaned) == 8:
@@ -452,11 +464,6 @@ def _extract_date(text, prefix):
                 return f"{cleaned[4:8]}-{cleaned[2:4]}-{cleaned[:2]}"
         # Standard formatted
         return raw
-
-    # Fallback to general date regex
-    m_gen = re.search(r'\b(19\d{2}[-/.]\d{2}[-/.]\d{2}|20\d{2}[-/.]\d{2}[-/.]\d{2})\b', text)
-    if m_gen:
-        return m_gen.group(1).replace('/', '-').replace('.', '-')
 
     return "Not confidently detected"
 
@@ -470,6 +477,7 @@ def _empty_result(notice):
         'expiry_date': "Not confidently detected",
         'raw_text': "",
         'is_ocr_empty': True,
+        'ocr_engine_available': bool(HAS_WINOCR or HAS_PYTESSERACT),
         'rotation_applied': 0,
         'engine_status': "NONE",
         'ocr_status': "FLAGGED",

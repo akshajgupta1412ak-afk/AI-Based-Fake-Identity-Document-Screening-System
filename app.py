@@ -218,7 +218,8 @@ def run_screening_pipeline(filepath, document_type, filename, analyst_username='
     simulated_demo_notice = ""
 
     if is_simulated and risk_res['score'] <= 25:
-        final_result_label = "Likely Genuine – Simulated Test Result"
+        final_result_label = "Identity Document Detected – Likely Genuine (Simulated)"
+        db_result = "LIKELY GENUINE - SIMULATED"
         summary_verdict = "Likely Genuine – Simulated Test Result (Controlled Demonstration Mode)"
         why_this_result = (
             "All required fictional identity fields were successfully extracted, document structure conforms to standard specifications, and no tampering or synthetic anomalies were detected. "
@@ -231,6 +232,15 @@ def run_screening_pipeline(filepath, document_type, filename, analyst_username='
             "This result was generated in controlled demonstration mode using a synthetic test fixture clearly labeled 'SAMPLE – NOT VALID'. "
             "It demonstrates how a low-risk classification is achieved when all screening checkpoints pass, but does not represent or verify real-world document authenticity."
         )
+    elif risk_res['score'] <= 25:
+        final_result_label = "Identity Document Detected – Likely Genuine"
+        db_result = "LIKELY GENUINE"
+    elif risk_res['score'] <= 55:
+        final_result_label = "Identity Document Detected – Requires Verification"
+        db_result = "REQUIRES FURTHER VERIFICATION"
+    else:
+        final_result_label = "Fake Identity Detected"
+        db_result = "SUSPICIOUS - FAKE IDENTITY DETECTED"
 
     # 8. Persist Verification Record in SQLite Database
     verification_code = f"VER-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
@@ -274,7 +284,7 @@ def run_screening_pipeline(filepath, document_type, filename, analyst_username='
         doc_number if doc_number not in ['Not detected', 'Not confidently detected'] else None,
         extracted_name if extracted_name not in ['Not detected', 'Not confidently detected'] else None,
         risk_res['score'],
-        final_result_label,
+        db_result,
         json.dumps(meta_payload),
         json.dumps(risk_res['checks']),
         json.dumps(ocr_data),
@@ -697,11 +707,22 @@ def result(code):
             'DEMO98234' == str(record.get('document_number'))
         )
 
+    if is_simulated_demo and score <= 25:
+        calc_status_label = "Identity Document Detected – Likely Genuine (Simulated)"
+    elif score <= 25:
+        calc_status_label = "Identity Document Detected – Likely Genuine"
+    elif score <= 55:
+        calc_status_label = "Identity Document Detected – Requires Verification"
+    else:
+        calc_status_label = "Fake Identity Detected"
+
+    display_status_label = raw_meta.get('status_label') if (isinstance(raw_meta, dict) and raw_meta.get('status_label')) else calc_status_label
+
     risk = {
         'score': score,
         'completeness': completeness,
         'risk_level': risk_level,
-        'status_label': ("Likely Genuine – Simulated Test Result" if (is_simulated_demo and score <= 25) else record['result']),
+        'status_label': display_status_label,
         'is_simulated_demo': is_simulated_demo,
         'simulated_demo_notice': raw_meta.get('simulated_demo_notice', (
             "This result was generated in controlled demonstration mode using a synthetic test fixture clearly labeled 'SAMPLE – NOT VALID'. "
@@ -803,17 +824,17 @@ def report(code):
         color_code = "#64748B"
     elif score <= 25:
         risk_level = "LOW RISK"
-        status_label = "Likely Genuine – Simulated Test Result" if is_simulated_demo else "LIKELY GENUINE"
+        status_label = "Identity Document Detected – Likely Genuine (Simulated)" if is_simulated_demo else "Identity Document Detected – Likely Genuine"
         badge_class = "badge-genuine"
         color_code = "#059669"
     elif score <= 55:
         risk_level = "MEDIUM RISK"
-        status_label = "REQUIRES FURTHER VERIFICATION"
+        status_label = "Identity Document Detected – Requires Verification"
         badge_class = "badge-review"
         color_code = "#D97706"
     else:
         risk_level = "HIGH RISK"
-        status_label = "SUSPICIOUS"
+        status_label = "Fake Identity Detected"
         badge_class = "badge-suspicious"
         color_code = "#DC2626"
 

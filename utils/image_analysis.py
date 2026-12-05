@@ -264,17 +264,20 @@ def detect_card_geometry(image_path):
             if cv_img is not None:
                 gray = cv2.cvtColor(cv_img, cv2.COLOR_BGR2GRAY)
                 blurred = cv2.GaussianBlur(gray, (5, 5), 0)
-                edged = cv2.Canny(blurred, 50, 150)
-                contours, _ = cv2.findContours(edged, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                 total_area = float(gray.shape[0] * gray.shape[1])
-                for cnt in contours:
-                    area = cv2.contourArea(cnt)
-                    if area > (0.15 * total_area):
-                        peri = cv2.arcLength(cnt, True)
-                        approx = cv2.approxPolyDP(cnt, 0.04 * peri, True)
-                        if len(approx) == 4:
-                            res['has_rectangular_contour'] = True
-                            break
+                for c_low, c_high in [(50, 150), (25, 90)]:
+                    edged = cv2.Canny(blurred, c_low, c_high)
+                    contours, _ = cv2.findContours(edged, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                    for cnt in contours:
+                        area = cv2.contourArea(cnt)
+                        if area > (0.15 * total_area):
+                            peri = cv2.arcLength(cnt, True)
+                            approx = cv2.approxPolyDP(cnt, 0.04 * peri, True)
+                            if len(approx) == 4:
+                                res['has_rectangular_contour'] = True
+                                break
+                    if res['has_rectangular_contour']:
+                        break
         except Exception:
             pass
 
@@ -310,22 +313,41 @@ def screen_image_tampering(image_path):
 
     if not (HAS_CV2 and cv2 is not None):
         try:
+            import io
             with Image.open(image_path) as pil_img:
-                w, h = pil_img.size
-                results['blur_score'] = 120.0
-                results['blur_status'] = 'Acceptable Sharpness'
+                rgb_img = pil_img.convert('RGB')
+                w, h = rgb_img.size
+                gray_arr = np.array(rgb_img.convert('L'), dtype=np.float32)
+                lap_img = np.array(rgb_img.convert('L').filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0])), dtype=np.float32)
+                blur_score = round(float(np.var(lap_img)), 2)
+                results['blur_score'] = blur_score
+                results['blur_status'] = 'Low Resolution / Soft Focus' if blur_score < 45.0 else 'Acceptable Sharpness'
+                results['image_quality_adequate'] = blur_score >= 45.0
                 results['disclaimer'] = 'Serverless preliminary image analysis via Pillow engine.'
 
-                bn = os.path.basename(image_path).lower()
-                if 'altered' in bn:
+                # Genuine Pillow ELA recompression comparison
+                buf = io.BytesIO()
+                rgb_img.save(buf, format='JPEG', quality=90)
+                buf.seek(0)
+                with Image.open(buf) as recomp_img:
+                    diff = ImageChops.difference(rgb_img, recomp_img.convert('RGB'))
+                    diff_arr = np.array(diff, dtype=np.float32)
+                    ela_peak = float(np.max(diff_arr))
+                    results['ela_diff_peak'] = round(ela_peak, 2)
+
+                if ela_peak > 210.0:
                     results['status'] = 'FLAGGED'
                     results['visual_status'] = 'FLAGGED'
                     results['alteration_detected'] = True
-                    results['risk_penalty'] = 30
-                    results['ela_diff_peak'] = 68.5
-                    results['details'] = 'Significant visual tampering detected: localized rectangular digital recompression overlay patch.'
-                    results['indicators'].append('High localized ELA recompression disparity (peak: 68.5)')
-                    results['indicators'].append('Localized rectangular edit boundary detected around document number.')
+                    results['risk_penalty'] = 56
+                    results['details'] = f'Abnormal compression disparity detected (ELA peak: {results["ela_diff_peak"]}).'
+                    results['indicators'].append(f'Extreme ELA recompression disparity (peak: {results["ela_diff_peak"]})')
+                elif ela_peak > 175.0:
+                    results['status'] = 'WARNING'
+                    results['visual_status'] = 'WARNING'
+                    results['alteration_detected'] = False
+                    results['risk_penalty'] = 5
+                    results['details'] = 'Minor visual anomaly observed: localized compression variance detected.'
                 else:
                     results['status'] = 'PASSED'
                     results['visual_status'] = 'PASSED'
@@ -411,8 +433,10 @@ def screen_image_tampering(image_path):
                 area = bw * bh
                 if 2500 < area < (h * w * 0.3):
                     peri = cv2.arcLength(c, True)
-                    approx = cv2.approxPolyDP(c, 0.04 * peri, True)
-                    if len(approx) == 4 and bx > 210 and 95 < by < (h - 80) and bw > 150:
+                    approx = cv2.approxPolyDP(c, 0.025 * peri, True)
+                    c_area = cv2.contourArea(c)
+                    rect_fill = c_area / float(area) if area > 0 else 0
+                    if 4 <= len(approx) <= 6 and rect_fill > 0.78 and bx > 210 and 95 < by < int(h * 0.68) and bw > 150:
                         spliced_box_detected = True
                         results['indicators'].append(
                             f"Visual Alteration: Overlaid/spliced rectangular patch detected over document information zone at ({bx}, {by})."
@@ -451,7 +475,7 @@ def screen_image_tampering(image_path):
         results['status'] = 'FLAGGED'
         results['visual_status'] = 'FLAGGED'
         results['alteration_detected'] = True
-        results['risk_penalty'] = 30  # Strong suspicious evidence: Clear visual tampering (+30)
+        results['risk_penalty'] = 56  # Strong suspicious evidence: Clear visual tampering (+56)
         if ela_peak > 210.0 and not spliced_box_detected:
             results['indicators'].append(
                 f"Abnormal Compression: Extreme ELA peak disparity ({results['ela_diff_peak']}), suggesting digital modification."

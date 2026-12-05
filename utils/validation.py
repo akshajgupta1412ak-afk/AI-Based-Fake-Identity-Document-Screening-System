@@ -363,7 +363,8 @@ def _parse_date(date_str):
     formats = [
         '%Y-%m-%d', '%Y/%m/%d', '%Y.%m.%d',
         '%d-%m-%Y', '%d/%m/%Y', '%d.%m.%Y',
-        '%m/%d/%Y', '%Y%m%d'
+        '%m/%d/%Y', '%Y%m%d',
+        '%d %b %Y', '%d %B %Y', '%b %d, %Y', '%B %d, %Y'
     ]
     for fmt in formats:
         try:

@@ -184,7 +184,7 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         reasons.append(f"Visual Alteration: {vis_details_raw}")
         evidence['Alteration Indicators'] = vis_details_raw
 
-    raw_risk += min(vis_penalty, 35)
+    raw_risk += min(vis_penalty, 60)
 
     # -------------------------------------------------------------
     # 6. AI/SYNTHETIC INDICATORS CHECK
@@ -210,7 +210,7 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         reasons.append(f"Synthetic Indicators: {ai_details_raw}")
         evidence['AI/Synthetic Indicators'] = ai_details_raw
 
-    raw_risk += min(ai_penalty, 35)
+    raw_risk += min(ai_penalty, 60)
 
     # -------------------------------------------------------------
     # 7. RECORD MATCH (Local Demo Registry)
@@ -285,28 +285,45 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
     # -------------------------------------------------------------
     final_risk_score = min(max(raw_risk, 0), 100)
 
-    # Incomplete, expired, or unverified documents must land squarely in the 26-55 range
-    # if no high-risk tampering was found
+    # Strong evidence of synthetic AI generation, visual alteration/splicing, or document tampering
+    has_strong_fraud_indicator = bool(
+        ai_status == 'Flagged' or
+        vis_status == 'Flagged' or
+        raw_cons_status == 'FLAGGED' or
+        db_status == 'Flagged'
+    )
+
+    # If strong synthetic/tampering/contradiction evidence exists, score must be in High Risk tier (>= 56)
+    if has_strong_fraud_indicator and final_risk_score < 56:
+        final_risk_score = 58
+
+    # Incomplete, expired, low-quality, or unverified documents without fraud indicators
+    # must land squarely in the 26-55 range (Requires Verification)
     is_incomplete_or_expired = (
         raw_comp_status != 'PASSED' or
         raw_struct_status != 'PASSED' or
         validation_res.get('is_expired') or
-        raw_ocr_status in ['WARNING', 'NOT VERIFIED']
+        raw_ocr_status in ['WARNING', 'NOT VERIFIED', 'FLAGGED'] or
+        img_qual_status == 'Flagged'
     )
-    if is_incomplete_or_expired and final_risk_score < 26:
-        final_risk_score = 30
+    if not has_strong_fraud_indicator:
+        if is_incomplete_or_expired and final_risk_score < 26:
+            final_risk_score = 30
+        elif is_incomplete_or_expired and final_risk_score > 55:
+            final_risk_score = 50
 
     final_completeness = min(max(verification_completeness, 10), 100)
 
     # -------------------------------------------------------------
     # EXACT CLASSIFICATION TIERS (User Specifications):
-    # 0–25: Low Risk — Likely Genuine
-    # 26–55: Medium Risk — Requires Further Verification
-    # 56–100: High Risk — Suspicious
+    # Category D: 0–25: Low Risk — Identity Document Detected – Likely Genuine
+    # Category C: 26–55: Medium Risk — Identity Document Detected – Requires Verification
+    # Category B: 56–100: High Risk — Fake Identity Detected
     # -------------------------------------------------------------
     if final_risk_score <= 25:
         risk_level = "LOW RISK"
-        status_label = "LIKELY GENUINE"
+        status_label = "Identity Document Detected – Likely Genuine"
+        result_code = "LIKELY GENUINE"
         summary_verdict = "Likely Genuine — no significant suspicious indicators detected."
         why_this_result = "All required fields were successfully extracted, document structure conforms to standard specifications, and no significant alteration or synthetic indicators were detected."
         suggested_action = "No further automated screening needed. Proceed with standard operational workflow."
@@ -314,7 +331,8 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         color_code = "#22C55E"
     elif final_risk_score <= 55:
         risk_level = "MEDIUM RISK"
-        status_label = "REQUIRES FURTHER VERIFICATION"
+        status_label = "Identity Document Detected – Requires Verification"
+        result_code = "REQUIRES FURTHER VERIFICATION"
         summary_verdict = "Requires Further Verification — some inconsistencies or unverified fields detected."
         why_this_result = "Some information could not be fully verified or minor inconsistencies were detected (such as expired dates or missing non-critical fields). Further verification is recommended."
         suggested_action = "Request higher-resolution document scan or cross-check identity details with secondary documentation."
@@ -322,8 +340,9 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         color_code = "#F59E0B"
     else:
         risk_level = "HIGH RISK"
-        status_label = "SUSPICIOUS"
-        summary_verdict = "Suspicious — multiple suspicious indicators detected."
+        status_label = "Fake Identity Detected"
+        result_code = "SUSPICIOUS - FAKE IDENTITY DETECTED"
+        summary_verdict = "Fake Identity Detected — multiple suspicious, synthetic, or altered indicators detected."
         why_this_result = "Multiple suspicious indicators were detected across visual alteration screening, synthetic generative features, or document structure checks."
         suggested_action = "Manual forensic review recommended. Verify physical document security features, microtext, and issuer credentials."
         badge_class = "badge-suspicious"
@@ -365,14 +384,14 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         {
             'name': 'Alteration Indicators',
             'status': vis_status,
-            'penalty': min(vis_penalty, 35),
+            'penalty': min(vis_penalty, 60),
             'details': vis_details,
             'icon': 'fa-solid fa-microscope'
         },
         {
             'name': 'AI/Synthetic Indicators',
             'status': ai_status,
-            'penalty': min(ai_penalty, 35),
+            'penalty': min(ai_penalty, 60),
             'details': ai_details,
             'icon': 'fa-solid fa-wand-magic-sparkles'
         },
@@ -398,8 +417,8 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         'ocr_extraction': min(ocr_penalty, 15),
         'field_consistency': min(cons_penalty, 25),
         'document_structure': min(combined_struct_penalty, 25),
-        'alteration_indicators': min(vis_penalty, 35),
-        'ai_synthetic': min(ai_penalty, 35),
+        'alteration_indicators': min(vis_penalty, 60),
+        'ai_synthetic': min(ai_penalty, 60),
         'record_match': db_contrib,
         'file_integrity': integrity_penalty,
         'total': final_risk_score
@@ -438,6 +457,7 @@ def calculate_risk_score(ocr_res, validation_res, image_res, ai_res, fingerprint
         'completeness': final_completeness,
         'risk_level': risk_level,
         'status_label': status_label,
+        'result_code': result_code,
         'summary_verdict': summary_verdict,
         'why_this_result': why_this_result,
         'why_flagged': why_flagged,
