@@ -6,17 +6,6 @@
 
 {% block content %}
 <div class="upload-container">
-    <!-- Academic Fictional Data Advisory -->
-    <div class="advisory-card">
-        <div class="advisory-content">
-            <i class="fa-solid fa-triangle-exclamation advisory-icon"></i>
-            <div class="advisory-text">
-                <strong style="color: var(--text); display: block; margin-bottom: 3px;">Academic Testing Notice:</strong>
-                <span>This system is designed for cybersecurity evaluation and college viva demonstrations. Please use <strong>fictional, synthetic, or sample test documents</strong> for screening. Do not upload real government-issued identity documents containing sensitive personal data.</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Main Upload Card -->
     <div class="sec-card mb-4" style="border-top: none; padding-top: 0;">
         <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="upload-form">
